@@ -390,7 +390,7 @@ function stepper(n){
   return `<div>${n>1?`<button class="back" data-act="back">‹ Paso ${n} de 6</button>`:`<div class="back" style="cursor:default">Paso 1 de 6</div>`}<div class="stp">${h}</div></div>`;
 }
 const testbar=()=>{const t=TRAMO[S.scr];return t?`<div class="tbar"><span>Prueba · Tramo ${t} de 3</span><button data-act="atore">Me atoré</button></div>`:''};
-const header=()=>`<div class="hdr"><img src="${IMG.logo}" alt="HDI Seguros"><button data-act="ayuda">¿Necesitas ayuda?</button></div>`;
+const header=()=>`<div class="hdr"><img src="${IMG.logo}" alt="HDI Seguros"><button data-act="ayuda">¿Necesitas ayuda?</button></div><div class="promo"><div class="pin"><b>12</b><div>meses sin intereses<small>contratando en línea</small></div></div><img class="ph" src="${IMG.house}" alt=""></div>`;
 const field=(id,label,val,ph,opt={})=>`<div><label class="lbl" for="${id}">${label}${opt.req===false?'':' <i>*</i>'}</label><div class="inp"><input id="${id}" data-f="${id}" value="${esc(val)}" placeholder="${esc(ph)}" ${opt.type?`type="${opt.type}"`:''} ${opt.mode?`inputmode="${opt.mode}"`:''} ${opt.max?`maxlength="${opt.max}"`:''} autocomplete="off" class="${S.err[id]?'bad':''}">${opt.ico||''}</div>${S.err[id]?`<div class="errm">${esc(S.err[id])}</div>`:opt.hint?`<div class="hint">${opt.hint}</div>`:''}</div>`;
 const PIN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const curPk=()=>PKG[S.tipo||'dueno'].find(p=>p.id===S.pkg);
@@ -422,7 +422,6 @@ V.brief=()=>`<div class="q"><div class="main">
  <button class="cta" data-act="go" data-to="landing" style="margin-top:8px">Ir al sitio</button>
 </div></div>`;
 V.landing=()=>`${header()}<div class="land">
- <div class="promo"><div class="pin"><b>12</b><div>meses sin intereses<small>contratando en línea</small></div></div><img class="ph" src="${IMG.house}" alt=""></div>
  <div class="lwrap">
   <div>
    <div class="hero"><img class="pugm" src="${IMG.pug1}" alt=""><div class="g"><h2>Cotiza tu seguro de casa</h2><p>contrata tu póliza 100% en línea.</p><button class="w" data-act="go" data-to="casa">Comenzar cotización</button><small>🔒 Sin compromiso y sin tarjeta. Cotizar es gratis.</small></div></div>
