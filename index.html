@@ -90,7 +90,8 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
  .otp{max-width:440px}
  .q .main{max-width:680px}
  .sheet{align-items:center}
- .sheet>div{max-width:760px;border-radius:20px}
+ body .sheet>div{max-width:760px;border-radius:20px}
+ body .sheet.cmp>div{max-width:1000px;padding:32px}
  .toast{bottom:32px}
 }
 </style>
@@ -237,14 +238,26 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:#fff;width:100%;max-width:440px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
 .sheet h3{margin:0 0 4px;font-size:19px;color:var(--g)}
-.ct{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
-.ct th,.ct td{padding:8px 4px;border-bottom:1px solid #eee;text-align:center}
-.ct th:first-child,.ct td:first-child{text-align:left}
-.ct thead th{color:var(--g)}
-.ct tbody th{font-weight:400;padding-right:8px;vertical-align:top}
-.ct tbody th b{display:block;font-size:12px;font-weight:700}
-.ct tbody th small{display:block;font-size:11px;color:var(--mut);line-height:1.35;margin-top:2px}
-.ct td{white-space:nowrap;vertical-align:top;font-size:12px}
+.cmp>div{position:relative;padding:28px 20px 20px}
+.cmp .x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:0;background:#EDEDED;font-size:24px;line-height:1;cursor:pointer;color:#333}
+.cmp h3{color:var(--ink);font-size:24px;font-weight:800;margin:0 48px 4px 0}
+.cs{margin:0 0 14px;font-size:13px;color:var(--mut)}
+.ct{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;min-width:560px}
+.ct th,.ct td{padding:12px 10px;border-bottom:1px solid #eee;text-align:center;vertical-align:middle}
+.ct thead th{border-bottom:0;padding:16px 10px 12px;vertical-align:top}
+.ct thead th b{display:block;color:var(--g);font-size:17px;font-weight:800}
+.ct thead th small{display:block;font-size:11px;color:var(--mut);margin-top:2px}
+.ct thead th span{display:block;font-weight:800;font-size:13px;margin-top:8px;white-space:nowrap}
+.ct thead th em{font-style:normal;font-weight:400;font-size:11px;color:var(--mut)}
+.ct tbody th{text-align:left;font-weight:500;font-size:13px;min-width:170px}
+.ct tbody th small{display:block;font-size:11px;color:var(--mut);font-weight:400;line-height:1.35;margin-top:3px}
+.ct td{white-space:nowrap}
+.ct .hl{background:#EEF6E4}
+.ct .top{border-radius:16px 16px 0 0}
+.ct tr.last .hl{border-radius:0 0 16px 16px;border-bottom:0}
+.ct .no{vertical-align:middle}
+.cf{margin:14px 0 0;font-size:12px;color:var(--mut)}
+@media (max-width:600px){.ct{font-size:12px}.ct tbody th{position:sticky;left:0;background:#fff;z-index:1;min-width:140px}.ct thead th:first-child{position:sticky;left:0;background:#fff;z-index:1}}
 textarea{width:100%;min-height:84px;border-radius:12px;border:1px solid #cfcfcf;padding:10px 12px;font-size:16px;resize:vertical;background:#fff}
 </style>
 <style>
@@ -458,7 +471,7 @@ V.contacto=()=>{const sent=S.sent;return `${header()}<div class="main">${stepper
  <button class="cta" data-act="codigoOk">Confirmar y continuar</button>`
  :`<button class="cta" data-act="contactoOk">Enviar código de verificación</button>`}</div>`};
 V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk());
- const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<button class="pk ${on?'on':''}" data-act="pkg" data-v="${k.id}"><div class="top"><span class="rad">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm"><strong>${k.n}</strong>${k.rec?'<span class="tag">RECOMENDADO</span>':''}<span>${k.d}</span></span><span class="pr"><b>${fmt(an?q.anual:q.m)}<em> ${an?'/año':'/mes'}</em></b>${an?`<small>o 12 MSI de ${fmt(q.msi)}</small>`:''}</span></div>${on?`<div class="cov">${COV.slice(0,4).map(c=>`<div><span>✓ ${c[0]}</span><span>${covVal(c[2][PIDX[k.id]])}</span></div>`).join('')}</div>`:''}</button>`}).join('');
+ const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<button class="pk ${on?'on':''}" data-act="pkg" data-v="${k.id}"><div class="top"><span class="rad">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm"><strong>${k.n}</strong>${k.rec?'<span class="tag">RECOMENDADO</span>':''}<span>${k.d}</span></span><span class="pr"><b>${fmt(an?q.anual:q.m)}<em> ${an?'/año':'/mes'}</em></b>${an?`<small>o 12 MSI de ${fmt(q.msi)}</small>`:''}</span></div></button>`}).join('');
  const box=an?`<div class="big"><b>${fmt(p.anual)}</b><span>/año</span></div><span class="fine" style="margin-top:-8px">Precios en pesos mexicanos (MXN)</span>
   <div class="msi"><div class="r"><span class="ico">${svg('pago','#00672A',20)}</span><div><strong>o 12 meses sin intereses de ${fmt(p.msi)}</strong><p>Con tarjeta de crédito de bancos participantes. Pagas menos al mes que en mensual (${fmt(p.m)}).</p></div></div></div>
   <span class="save">Ahorras ${fmt(p.ahorro)} vs. pago mensual.</span>
@@ -624,8 +637,13 @@ const A={
  pkg(e){S.pkg=e.dataset.v;ev('cambio_paquete');render()},
  per(e){if(S.per!==e.dataset.v){S.per=e.dataset.v;ev('cambio_periodicidad');render()}},
  aAnual(){S.per='anual';ev('cambiar_a_anual');render()},
- comparar(){ev('ver_coberturas');const L=PKG[S.tipo];
-  sheet(`<h3>Todas las coberturas</h3><p class="fine" style="margin:0">Sumas aseguradas por paquete</p><table class="ct"><thead><tr><th>Coberturas</th>${L.map(k=>`<th>${k.n}</th>`).join('')}</tr></thead><tbody>${covRows().map(c=>`<tr><th scope="row"><b>${c[0]}</b><small>${c[1]}</small></th>${c[2].map(v=>`<td>${covVal(v)}</td>`).join('')}</tr>`).join('')}</tbody></table><button class="cta" style="margin-top:16px" data-act="close">Cerrar</button>`)},
+ comparar(){ev('ver_coberturas');const L=PKG[S.tipo],an=S.per==='anual',sel=PIDX[S.pkg];
+  const NO='<svg class="no" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="1.6" aria-label="No incluye"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
+  const cell=(v,i)=>`<td class="${i===sel?'hl':''}">${v==null?NO:covVal(v)}</td>`;
+  sheet(`<button class="x" data-act="close" aria-label="Cerrar">×</button><h3>Compara coberturas</h3><p class="cs">${esc(casaTxt())} · precios ${an?'anuales':'mensuales'} en MXN</p>
+  <div class="scroll"><table class="ct"><thead><tr><th></th>${L.map((k,i)=>{const p=price(k);return `<th class="${i===sel?'hl top':''}"><b>${k.n}</b><small>${k.d}</small><span>${fmt(an?p.anual:p.m)} <em>${an?'al año':'al mes'}</em></span></th>`}).join('')}</tr></thead>
+  <tbody>${covRows().map((c,ri,a)=>`<tr${ri===a.length-1?' class="last"':''}><th scope="row">${c[0]}</th>${c[2].map(cell).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="cf">Sumas aseguradas por paquete. Consulta las condiciones generales.</p>`,'cmp')},
  paqOk(){const p=price(curPk());R.eleccion.paquete=S.pkg;R.eleccion.periodicidad=S.per;R.eleccion.precio_paquetes=S.per==='anual'?{anual:p.anual,msi:p.msi}:{primer_pago:p.primer,despues:p.m};go('q1')},
  q(e){S.q[e.dataset.k]=isNaN(e.dataset.v)?e.dataset.v:Number(e.dataset.v);render()},
  qOk(e){const k=e.dataset.k,d=QS[k];if(d.req.some(r=>S.q[r]==null)){S.err.q='Contesta las preguntas marcadas con opciones para continuar.';render();return}
@@ -649,7 +667,7 @@ const A={
  csv(){navigator.clipboard?.writeText(toCSV()).then(()=>toast('CSV copiado'),()=>toast('No se pudo copiar'))}
 };
 A.perSel=e=>{S.per=e.value;ev('cambio_periodicidad');render()};
-function sheet(h){$('#layer').innerHTML=`<div class="sheet" data-act="bg"><div role="dialog" aria-modal="true">${h}</div></div>`}
+function sheet(h,cls=''){$('#layer').innerHTML=`<div class="sheet ${cls}" data-act="bg"><div role="dialog" aria-modal="true">${h}</div></div>`}
 function close(){$('#layer').innerHTML=''}
 
 document.addEventListener('click',e=>{
