@@ -328,11 +328,11 @@ const TRAMO={landing:1,casa:1,contacto:1,codigo:1,paquetes:1,q1:1,identidad:2,in
 /* ---------- Guardado: Google Sheets (Apps Script) ---------- */
 // Pega aquí la URL de tu Web App de Apps Script (termina en /exec). Ver README.md.
 const SHEET_URL='https://script.google.com/macros/s/AKfycbx8HFc7-nrM5EAdaNGo8D9dPfJ9M9z9TR09vUqkpFCDMTeTMAkGkGluZqS13IxjnWk-/exec';
-let sheetOK=false,sheetTimer=null;
+let sheetOK=false,sheetTimer=null,sheetPending=0;
 function sendSheet(now){
   if(!SHEET_URL) return;
   clearTimeout(sheetTimer);
-  const fire=()=>{try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R)}).then(()=>{sheetOK=true},()=>{})}catch(e){}};
+  const fire=()=>{try{sheetPending++;fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(R)}).then(()=>{sheetOK=true},()=>{}).finally(()=>{sheetPending--;if(S.scr==='fin')render()})}catch(e){sheetPending=Math.max(0,sheetPending-1)}};
   if(now) fire(); else sheetTimer=setTimeout(fire,800);
 }
 addEventListener('pagehide',()=>sendSheet(true));
@@ -560,7 +560,7 @@ const QS={
 };
 const qView=k=>{const d=QS[k];return `<div class="q">${testbar()}<div class="main"><h1>${d.titulo}</h1><p class="sub" style="margin:0">${d.intro}</p>${d.html()}${S.err.q?`<div class="errm">${esc(S.err.q)}</div>`:''}<button class="cta" data-act="qOk" data-k="${k}">${k==='q3'?'Enviar respuestas':'Seguir con el cotizador'}</button></div></div>`};
 V.q1=()=>qView('q1');V.q2=()=>qView('q2');V.q3=()=>qView('q3');
-V.fin=()=>{const ok=savedOnce||sheetOK;return `<div class="q"><div class="main"><h1>¡Gracias!</h1>
+V.fin=()=>{const ok=savedOnce||sheetOK;if(!ok&&sheetPending>0)return `<div class="q"><div class="main"><h1>¡Gracias!</h1><p class="sub" style="margin:0">Guardando tus respuestas… No cierres esta página.</p></div></div>`;return `<div class="q"><div class="main"><h1>¡Gracias!</h1>
  <p class="sub" style="margin:0">${ok?'Tus respuestas se guardaron. Ya puedes cerrar esta página.':'No pudimos confirmar que tus respuestas se guardaron. Copia el texto de abajo y envíalo a quien te invitó a la prueba.'}</p>
  ${ok?'':`<textarea readonly style="min-height:160px;font-size:12px" id="dump">${esc(JSON.stringify(R))}</textarea><button class="cta" data-act="copiar">Copiar respuestas</button>`}
 </div></div>`};
@@ -608,7 +608,7 @@ const A={
  ayuda(){ev('ayuda');sheet(`<h3>¿Necesitas ayuda?</h3><p class="sub" style="margin:8px 0 16px">En el sitio real, aquí podrías escribirnos por WhatsApp o pedir que te llamemos.</p><button class="cta" data-act="close">Entendido</button>`)},
  atore(){sheet(`<h3>¿Te atoraste?</h3><p class="sub" style="margin:6px 0 12px">Cuéntanos qué pasó o qué esperabas que pasara.</p><textarea id="mot"></textarea><div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><button class="cta" data-act="atoreSeguir">Enviar y seguir intentando</button><button class="cta ghost" data-act="atoreSalir">Enviar y terminar aquí</button></div>`)},
  atoreSeguir(){R.atorado.push({paso:S.scr,motivo:$('#mot').value.slice(0,600),seg:Math.round((Date.now()-t0)/1000)});close();save();toast('Gracias, lo anotamos.')},
- atoreSalir(){R.atorado.push({paso:S.scr,motivo:$('#mot').value.slice(0,600),seg:Math.round((Date.now()-t0)/1000)});R.abandono=true;R.fin=localStamp(new Date());close();go('fin');save(true)},
+ atoreSalir(){R.atorado.push({paso:S.scr,motivo:$('#mot').value.slice(0,600),seg:Math.round((Date.now()-t0)/1000)});R.abandono=true;R.fin=localStamp(new Date());close();save(true);go('fin')},
  close(){close()},
  tipo(e){if(S.tipo!==e.dataset.v){S.valor=''}S.tipo=e.dataset.v;delete S.err.tipo;render();setTimeout(()=>$('#valor')?.focus(),0)},
  casaOk(){S.err={};if(!S.tipo){S.err.tipo='Elige una opción para continuar';render();return}
@@ -630,7 +630,7 @@ const A={
  q(e){S.q[e.dataset.k]=isNaN(e.dataset.v)?e.dataset.v:Number(e.dataset.v);render()},
  qOk(e){const k=e.dataset.k,d=QS[k];if(d.req.some(r=>S.q[r]==null)){S.err.q='Contesta las preguntas marcadas con opciones para continuar.';render();return}
   const pre={q1:'t1_',q2:'t2_',q3:/^(t3_|f_)/}[k];const out={};Object.keys(S.q).forEach(x=>{if(typeof pre==='string'?x.startsWith(pre):pre.test(x))out[x]=S.q[x]});
-  R.respuestas['t'+k[1]]=out;if(k==='q3'){R.completo=true;R.fin=localStamp(new Date())}go(d.next);if(k==='q3')save(true)},
+  R.respuestas['t'+k[1]]=out;if(k==='q3'){R.completo=true;R.fin=localStamp(new Date());R.ultimo_paso='fin';save(true)}go(d.next)},
  idm(e){S.idm=e.dataset.v;R.eleccion.identidad=S.idm;if(S.scr==='ine')R.eleccion.identidad='ine_luego_manual';
   if(S.idm==='ine'){S.leyendo=false;go('ine')}else{S.id={};go('datos')}},
  foto(){S.leyendo=true;render();setTimeout(()=>{S.leyendo=false;S.id={nombre:'María Fernanda',apellidos:'López Ramírez',nac:'14/03/1990',cp:'03100',calle:'Av. Insurgentes Sur',colonia:'Del Valle',municipio:'Benito Juárez',ext:'125',int:'A1'};if(S.scr==='ine')go('datos')},1800)},
