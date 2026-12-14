@@ -587,7 +587,7 @@ V.poliza=()=>{const d=S.id,no=S.coincide==='no';return `${header()}<div class="m
  <h1>¡Tu póliza está casi lista!</h1><p class="sub">Solo nos faltan unos datos de tu casa para emitir tu póliza.</p>
  <div class="addr"><b>Domicilio que nos diste</b>${esc(`${d.calle||''} ${d.ext||''}${d.int?' int. '+d.int:''}, ${d.colonia||''}, CP ${d.cp||''}`)}</div>
  <div><span class="lbl">¿Los datos anteriores corresponden a la casa que quieres asegurar?</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,140px))"><button class="chip ${S.coincide==='si'?'on':''}" data-act="coin" data-v="si">Sí</button><button class="chip ${no?'on':''}" data-act="coin" data-v="no">No</button></div>${S.err.coincide?`<div class="errm">${S.err.coincide}</div>`:''}</div>
- ${no?`${field('dcalle','Calle',S.dom.dcalle,'Ej. Av. Insurgentes',{ico:PIN})}<div class="row2">${field('dcolonia','Colonia',S.dom.dcolonia,'Ej. Del Valle',{ico:PIN})}${field('dmunicipio','Municipio',S.dom.dmunicipio,'Ej. Guanajuato',{ico:PIN})}</div><div class="row2">${field('dext','Num. Ext',S.dom.dext,'125',{ico:PIN})}${field('dint','Num. Int',S.dom.dint,'A1',{ico:PIN,req:false})}</div>`:''}
+ ${no?`${field('dcalle','Calle',S.dom.dcalle,'Ej. Av. Insurgentes',{ico:PIN})}<div class="row2">${field('dcp','Código postal',S.dom.dcp,'Ej. 03100',{mode:'numeric',max:5,ico:PIN})}${(()=>{const ok=/^\d{5}$/.test(S.dom.dcp||'');return `<div><label class="lbl" for="dcolonia">Colonia <i>*</i></label><div class="inp"><select id="dcolonia" data-f="dcolonia" ${ok?'':'disabled'} class="${S.err.dcolonia?'bad':''}"><option value="">${ok?'Selecciona tu colonia':'Escribe tu código postal'}</option>${ok?COLS(S.dom.dcp).map(c=>`<option ${S.dom.dcolonia===c?'selected':''}>${esc(c)}</option>`).join(''):''}</select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5F5F" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>${S.err.dcolonia?`<div class="errm">${S.err.dcolonia}</div>`:''}</div>`})()}</div><div class="row2">${field('dext','Num. Ext',S.dom.dext,'125',{ico:PIN})}${field('dint','Num. Int',S.dom.dint,'A1',{ico:PIN,req:false})}</div>`:''}
  ${S.coincide?`<div><span class="lbl">¿Cuántos pisos tiene la casa?</span><div class="seg c4">${['1','2','3','4 o más'].map(v=>`<button class="chip ${S.pisos===v?'on':''}" data-act="pisos" data-v="${v}">${v}</button>`).join('')}</div>${S.err.pisos?`<div class="errm">${S.err.pisos}</div>`:''}</div>
  ${field('rfc','RFC',S.rfc,'Ej. XAXX010101000',{hint:'ⓘ Generamos tu RFC automáticamente con tus datos. Revísalo y corrígelo si algo no coincide.'})}`:''}
  <button class="cta" data-act="polizaOk">Continuar</button></div>`};
@@ -734,7 +734,7 @@ const A={
  coin(e){S.coincide=e.dataset.v;R.eleccion.coincide=S.coincide;render()},
  pisos(e){S.pisos=e.dataset.v;render()},
  polizaOk(){S.err={};if(!S.coincide){S.err.coincide='Elige Sí o No';render();return}
-  if(S.coincide==='no')need(S.dom,['dcalle','dcolonia','dmunicipio','dext']);if(!S.pisos)S.err.pisos='Elige cuántos pisos tiene';if(String(S.rfc).trim().length<12)S.err.rfc='Revisa tu RFC, debe tener 12 o 13 caracteres';
+  if(S.coincide==='no')need(S.dom,['dcalle','dcp','dcolonia','dext']);if(!S.pisos)S.err.pisos='Elige cuántos pisos tiene';if(String(S.rfc).trim().length<12)S.err.rfc='Revisa tu RFC, debe tener 12 o 13 caracteres';
   if(Object.keys(S.err).length){render();return}R.eleccion.pisos=S.pisos;R.eleccion.rfc_editado=S.rfc!==rfcGen();go('q2')},
  pago(e){S.pago=e.dataset.v;ev('cambio_contado_msi');render()},
  pagar(){S.err={};if(!need(S.card,['num','venc','cvv','titular'])){render();return}
@@ -768,7 +768,7 @@ document.addEventListener('input',e=>{
   if(f==='cel'){const v=t.value.replace(/\D/g,'').slice(0,10);S.cel=v;if(t.value!==v)t.value=v;return}
   if(f==='email'){S.email=t.value;return}
   if(f==='rfc'){S.rfc=t.value.toUpperCase().slice(0,13);t.value=S.rfc;return}
-  if(f.startsWith('d')&&S.scr==='poliza'){S.dom[f]=t.value;return}
+  if(f.startsWith('d')&&S.scr==='poliza'){if(f==='dcp'){const v=t.value.replace(/\D/g,'').slice(0,5);t.value=v;S.dom.dcp=v;const ok=v.length===5;if(ok!==S._dcpOk){S._dcpOk=ok;if(!COLS(v).includes(S.dom.dcolonia))S.dom.dcolonia='';render();const e=$('#dcp');if(e){e.focus();e.setSelectionRange(9,9)}}return}S.dom[f]=t.value;return}
   if(S.scr==='pago'){S.card[f]=t.value;return}
   S.id[f]=f==='cp'?t.value.replace(/\D/g,'').slice(0,5):t.value;
   if(f==='cp'){t.value=S.id.cp;const ok=/^\d{5}$/.test(S.id.cp);if(ok!==S._cpOk){S._cpOk=ok;if(!COLS(S.id.cp).includes(S.id.colonia))S.id.colonia='';render();const e=$('#cp');if(e){e.focus();e.setSelectionRange(99,99)}}}
