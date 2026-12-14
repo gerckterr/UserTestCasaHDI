@@ -200,6 +200,19 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .cov2 div span:first-child{display:flex;gap:6px;align-items:center}
 .cov2 div span:last-child{white-space:nowrap}
 .cov2 .lnk{align-self:flex-start;font-size:12px;margin-top:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:10px;font-weight:800;border-radius:999px;padding:3px 8px;text-transform:uppercase}
+.tdesc{background:#D9480F;color:#fff}
+.tmsi{background:var(--soft);color:var(--g)}
+.was2{display:block;font-size:14px;color:var(--mut)}
+.pr2 .was{color:#9A9A9A}.pr2 .was b{font-size:10px;color:#D9480F;white-space:nowrap}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.opt2{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;border:1px solid #DADADA;background:#fff;text-align:left;cursor:pointer;color:#1F1F1F}
+.opt2.on{border:2px solid var(--l2);padding:10px 11px;color:var(--g)}
+.rad3{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #BDBDBD;display:flex;align-items:center;justify-content:center}
+.opt2.on .rad3{border-color:var(--l2)}.opt2.on .rad3::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--l2)}
+.opt2 .ot{flex:1;font-size:13px;font-weight:600}
+.opt2 b{font-size:13px;white-space:nowrap}
 .brk{background:#EDEDED;border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 .brk>div{display:flex;flex-direction:column}
 .brk>div+div{border-top:1px solid #CFCFCF;padding-top:8px}
@@ -328,6 +341,10 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const vig=`${today.getDate()} ${MES[today.getMonth()]} ${today.getFullYear()+1}`;
 
 /* ---------- Producto: paquetes y precios (de ejemplo, consistentes en todo el flujo) ---------- */
+// Promoción vigente: cambia aquí el descuento (0 = sin descuento) y los plazos de MSI disponibles
+const PROMO={descuento:10,plazos:[3,6,9,12]};
+const MAXMSI=Math.max(...PROMO.plazos);
+const lista=x=>PROMO.descuento?r2(x/(1-PROMO.descuento/100)):x;
 const EXP=350; // gastos de expedición, se cobran en el primer pago mensual y van incluidos en el anual
 const PKG={
  dueno:[
@@ -354,7 +371,7 @@ const COV=[
 const PIDX={completo:0,intermedio:1,basico:2};
 const covVal=v=>v==null?'N/A':v==='V'?fmt0(vNum()):fmt0(v);
 const covRows=()=>COV.filter(c=>!c[3]||c[3]===S.tipo);
-const price=p=>{const m=p.m,primer=m+EXP,anual=r2((m*12+EXP)*0.92),msi=r2(anual/12),totMens=r2(primer+11*m);return{m,primer,anual,msi,totMens,ahorro:r2(totMens-anual)}};
+const price=p=>{const m=p.m,primer=m+EXP,anual=r2((m*12+EXP)*0.92),msi=r2(anual/MAXMSI),totMens=r2(primer+11*m);return{m,primer,anual,msi,totMens,ahorro:r2(totMens-anual)}};
 
 /* ---------- Estado de la sesión ---------- */
 const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -435,7 +452,7 @@ function stepper(n){
   return `<div>${n>1?`<button class="back" data-act="back">‹ Paso ${n} de 6</button>`:`<div class="back" style="cursor:default">Paso 1 de 6</div>`}<div class="stp">${h}</div></div>`;
 }
 const testbar=()=>{if(DEMO)return '';const t=TRAMO[S.scr];return t?`<div class="tbar"><span>Prueba · Tramo ${t} de 3</span><button data-act="atore">Me atoré</button></div>`:''};
-const header=()=>`<div class="hdr"><img src="${IMG.logo}" alt="HDI Seguros"><button data-act="ayuda">¿Necesitas ayuda?</button></div><div class="promo"><div class="pin"><b>12</b><div>meses sin intereses<small>contratando en línea</small></div></div><img class="ph" src="${IMG.house}" alt=""></div>`;
+const header=()=>`<div class="hdr"><img src="${IMG.logo}" alt="HDI Seguros"><button data-act="ayuda">¿Necesitas ayuda?</button></div><div class="promo"><div class="pin"><b>${MAXMSI}</b><div>meses sin intereses<small>contratando en línea</small></div></div><img class="ph" src="${IMG.house}" alt=""></div>`;
 const field=(id,label,val,ph,opt={})=>`<div><label class="lbl" for="${id}">${label}${opt.req===false?'':' <i>*</i>'}</label><div class="inp"><input id="${id}" data-f="${id}" value="${esc(val)}" placeholder="${esc(ph)}" ${opt.type?`type="${opt.type}"`:''} ${opt.mode?`inputmode="${opt.mode}"`:''} ${opt.max?`maxlength="${opt.max}"`:''} autocomplete="off" class="${S.err[id]?'bad':''}">${opt.ico||''}</div>${S.err[id]?`<div class="errm">${esc(S.err[id])}</div>`:opt.hint?`<div class="hint">${opt.hint}</div>`:''}</div>`;
 const PIN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const curPk=()=>PKG[S.tipo||'dueno'].find(p=>p.id===S.pkg);
@@ -444,7 +461,7 @@ const rolTxt=()=>S.tipo==='renta'?'Inquilino':'Propietario';
 const casaTxt=()=>`${rolTxt()} · ${fmt0(vNum())}`;
 function payInfo(){const p=price(curPk());
   if(S.per==='mensual') return {hoy:p.primer,txt:`Hoy ${fmt(p.primer)} y después 11 pagos de ${fmt(p.m)}`,forma:'Mensual'};
-  if(S.pago==='msi') return {hoy:p.msi,txt:`12 pagos de ${fmt(p.msi)} sin intereses (total ${fmt(p.anual)})`,forma:'Anual · 12 MSI'};
+  if(/^msi/.test(S.pago)){const n=+S.pago.slice(3)||MAXMSI,c=r2(p.anual/n);return {hoy:c,txt:`${n} pagos de ${fmt(c)} sin intereses (total ${fmt(p.anual)})`,forma:`Anual · ${n} MSI`}}
   return {hoy:p.anual,txt:`Un solo pago de ${fmt(p.anual)}`,forma:'Anual · un solo pago'};
 }
 const V={};
@@ -474,7 +491,7 @@ V.landing=()=>`${header()}<div class="land">
    <div class="social"><b>+ de 500 familias</b> <em>ya protegen su casa con</em> <strong style="color:var(--g)">HDI</strong></div>
   </div>
   <div class="rcol" aria-hidden="true"><div class="tx">
-   <div class="badge"><b>12</b><span>meses<small>sin intereses</small></span></div>
+   <div class="badge"><b>${MAXMSI}</b><span>meses<small>sin intereses</small></span></div>
    <svg width="64" height="54" viewBox="0 0 64 54" fill="none" stroke="#5A9E17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26L32 5l26 21"/><path d="M12 22v28h40V22"/><path d="M27 50V34h10v16"/><path d="M44 12V5h6v12"/></svg>
    <p>En tu <b>seguro de casa.</b></p>
   </div><img class="pugs" src="${IMG.pugsit}" alt=""></div>
@@ -506,17 +523,20 @@ V.contacto=()=>{const sent=S.sent;return `${header()}<div class="main">${stepper
 V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk()),dn=S.tipo!=='renta';
  const covList=dn?[['Tu casa (Edificio)',6],['Responsabilidad Civil Familiar',0],['Robo',2],['Electrodomésticos',3]]:[['Tus cosas (Incendio Contenidos)',4],['Responsabilidad Civil Familiar',0],['Robo',2],['Electrodomésticos',3]];
  const SH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg>';
- const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<div class="pkm ${on?'on':''}"><button class="pkh" data-act="pkg" data-v="${k.id}"><span class="rad2">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm2"><span class="t"><strong>${k.n}</strong>${k.rec?'<i>RECOMENDADO</i>':''}</span><small>${k.d}</small></span><span class="pr2"><b>${an?fmt0(q.anual):fmt0(q.m)} MXN</b><small>${an?'al año':'al mes'}</small>${an?`<em>o 12 MSI de ${fmt(q.msi)}</em>`:''}</span></button>${on?`<div class="cov2">${covList.map(([n,ix])=>`<div><span>${SH}${n}:</span><span>${covVal(COV[ix][2][PIDX[k.id]])}</span></div>`).join('')}<button class="lnk" data-act="comparar">Ver todas las coberturas</button></div>`:''}</div>`}).join('');
- const box=an?`<div class="big"><b>${fmt(p.anual)}</b><span>/año</span></div><span class="fine" style="margin-top:-10px">Precios en pesos mexicanos (MXN)</span>
-  <span class="save" style="margin-top:-6px">o 12 meses sin intereses de ${fmt(p.msi)}</span>
-  <div class="brk"><div><span class="cap">En un solo pago</span><b>1 pago de ${fmt0(p.anual)} MXN</b></div><div><span class="cap">A 12 meses sin intereses</span><b>12 pagos de ${fmt(p.msi)} MXN</b><span class="fine">Con tarjeta de crédito de bancos participantes</span></div></div>
-  <span class="note2">${svg('pago','#00672A',16)}Eliges un solo pago o 12 meses sin intereses al pagar, cuando ingresas tu tarjeta.</span>`
+ const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<div class="pkm ${on?'on':''}"><button class="pkh" data-act="pkg" data-v="${k.id}"><span class="rad2">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm2"><span class="t"><strong>${k.n}</strong>${k.rec?'<i>RECOMENDADO</i>':''}</span><small>${k.d}</small></span><span class="pr2">${an&&PROMO.descuento?`<small class="was"><s>${fmt0(lista(q.anual))}</s> <b>-${PROMO.descuento}%</b></small>`:''}<b>${an?fmt0(q.anual):fmt0(q.m)} MXN</b><small>${an?'al año':'al mes'}</small>${an?`<em>o hasta ${MAXMSI} MSI</em>`:''}</span></button>${on?`<div class="cov2">${covList.map(([n,ix])=>`<div><span>${SH}${n}:</span><span>${covVal(COV[ix][2][PIDX[k.id]])}</span></div>`).join('')}<button class="lnk" data-act="comparar">Ver todas las coberturas</button></div>`:''}</div>`}).join('');
+ const plz=PROMO.plazos.length>1?PROMO.plazos.slice(0,-1).join(', ')+' o '+MAXMSI:String(MAXMSI);
+ const box=an?`<div class="tags">${PROMO.descuento?`<span class="tdesc">${PROMO.descuento}% de descuento</span>`:''}<span class="tmsi">Hasta ${MAXMSI} MSI</span></div>
+  <div>${PROMO.descuento?`<s class="was2">${fmt(lista(p.anual))}</s>`:''}<div class="big"><b>${fmt(p.anual)}</b><span>/año</span></div><span class="fine">Precios en pesos mexicanos (MXN)</span></div>
+  ${PROMO.descuento?`<span class="save" style="margin-top:-4px">Ahorras ${fmt(r2(lista(p.anual)-p.anual))} con ${PROMO.descuento}% de descuento</span>`:''}
+  <span style="font-size:13px;margin-top:-6px">o desde <b>${fmt(p.msi)} al mes</b> sin intereses</span>
+  <div class="brk"><div><span class="cap">En un solo pago</span><b>1 pago de ${fmt0(p.anual)} MXN</b></div><div><span class="cap">Meses sin intereses</span><b>${plz} meses</b><span class="fine">Desde ${fmt(p.msi)} al mes con tarjeta de crédito de bancos participantes</span></div></div>
+  <span class="note2">${svg('pago','#00672A',16)}Eliges un solo pago o meses sin intereses al pagar, cuando ingresas tu tarjeta.</span>`
  :`<div class="big"><b>${fmt(p.m)}</b><span>/mes</span></div><span class="fine" style="margin-top:-10px">Precios en pesos mexicanos (MXN)</span>
   <span class="save" style="margin-top:-6px;font-size:13px">Ahorra ${fmt0(p.ahorro)} pagando anual.</span>
   <div class="brk"><div><span class="cap">Primer pago hoy</span><b>${fmt0(p.primer)} MXN</b></div><div><span class="cap">Después</span><b>11 pagos de ${fmt0(p.m)} MXN</b></div></div>`;
  return `${header()}<div class="main">${stepper(3)}
  <h1>Elige tu paquete</h1><p class="sub">${esc(casaTxt())}</p>
- <section class="pay"><h2>Forma de pago</h2><div class="seg"><button class="tg ${an?'':'on'}" data-act="per" data-v="mensual">Mensual</button><button class="tg ${an?'on':''}" data-act="per" data-v="anual">Anual <i>12 MSI</i></button></div>${box}</section>
+ <section class="pay"><h2>Forma de pago</h2><div class="seg"><button class="tg ${an?'':'on'}" data-act="per" data-v="mensual">Mensual</button><button class="tg ${an?'on':''}" data-act="per" data-v="anual">Anual <i>${PROMO.descuento?'-'+PROMO.descuento+'%':MAXMSI+' MSI'}</i></button></div>${box}</section>
  <div class="pks2">${cards}</div>
  <button class="cta" data-act="paqOk">Confirmar y continuar</button></div>`};
 V.identidad=()=>`${header()}<div class="main">${stepper(4)}
@@ -554,16 +574,17 @@ V.pago=()=>{const p=price(curPk()),an=S.per==='anual',pi=payInfo();return `${hea
   <div class="it">${svg('casa','#5A9E17',18)}<span>${rolTxt()}</span><b>${fmt0(vNum())}</b></div>
   <div class="it">${svg('poliza','#5A9E17',18)}<span>Paquete</span><b>${esc(curPk().n)}</b></div>
   <div class="it">${svg('pago','#5A9E17',18)}<span>Forma de pago</span><select data-act="perSel" aria-label="Forma de pago"><option value="anual" ${an?'selected':''}>Anual</option><option value="mensual" ${an?'':'selected'}>Mensual</option></select></div>
-  ${an?`<h2 style="margin-top:14px">Método de pago</h2><span class="lbl">¿En cuántos pagos?</span><div style="display:flex;gap:8px"><button class="pill ${S.pago==='contado'?'on':''}" data-act="pago" data-v="contado">Un solo pago</button><button class="pill ${S.pago==='msi'?'on':''}" data-act="pago" data-v="msi">12 MSI</button></div>
-   <div class="tot"><span>${S.pago==='msi'?'12 cargos mensuales a tu tarjeta de crédito de:':'Un solo cargo a tu tarjeta de:'}</span><b>${fmt(S.pago==='msi'?p.msi:p.anual)}</b></div>${S.pago==='msi'?`<span class="fine" style="text-align:right">Total ${fmt(p.anual)} · sin intereses</span>`:''}`
+  ${an?`<h2 style="margin-top:14px">Método de pago</h2><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">¿En cuántos pagos?</span>${PROMO.descuento?`<span class="fine"><s>${fmt(lista(p.anual))}</s> <b style="color:#D9480F">-${PROMO.descuento}%</b></span>`:''}</div>
+   <div class="opts">${[['contado','En un solo pago',`1 pago de ${fmt(p.anual)}`],...PROMO.plazos.map(n=>['msi'+n,`${n} meses sin intereses`,`${n} pagos de ${fmt(r2(p.anual/n))}`])].map(([v,t,a])=>`<button class="opt2 ${S.pago===v?'on':''}" data-act="pago" data-v="${v}"><span class="rad3"></span><span class="ot">${t}</span><b>${a}</b></button>`).join('')}</div>
+   <span class="fine" style="margin-top:8px">Total ${fmt(p.anual)}${PROMO.descuento?` con ${PROMO.descuento}% de descuento`:''} · sin intereses. Los plazos disponibles dependen del banco de tu tarjeta.</span>`
   :`<h2 style="margin-top:14px">Tus pagos</h2><div class="tot"><span>Hoy se cargará a tu tarjeta:</span><b>${fmt(p.primer)}</b></div><span class="fine" style="text-align:right">Después, 11 cargos mensuales de ${fmt(p.m)}</span>`}
  </div>
- <div class="card form2" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">${an&&S.pago==='msi'?'Tarjeta de crédito':'Datos de tu tarjeta'}</h2>
+ <div class="card form2" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">${an&&/^msi/.test(S.pago)?'Tarjeta de crédito':'Datos de tu tarjeta'}</h2>
   ${field('num','Número de la tarjeta',S.card.num,'1234 5678 9874 6542',{mode:'numeric',hint:'Prototipo: la tarjeta es ficticia y ya viene capturada. Solo da clic en Pagar.'})}
   <div class="row2">${field('venc','Vencimiento',S.card.venc,'10/30',{mode:'numeric'})}${field('cvv','CVV',S.card.cvv,'123',{mode:'numeric'})}</div>
   ${field('titular','Nombre del titular',S.card.titular,'Como aparece en la tarjeta')}
  </div>
- <button class="cta" data-act="pagar">${an&&S.pago==='msi'?'Confirmar pago a 12 MSI':'Confirmar pago de '+fmt(pi.hoy)}</button></div>`};
+ <button class="cta" data-act="pagar">${an&&/^msi/.test(S.pago)?'Confirmar pago a '+S.pago.slice(3)+' MSI':'Confirmar pago de '+fmt(pi.hoy)}</button></div>`};
 V.listo=()=>{const pi=payInfo();return `${header()}<div class="main">
  <h1>¡Todo listo!</h1><p class="sub">Tu póliza ya está activa</p>
  <div class="welcome"><h2>¡Bienvenido a HDI!</h2><p>Gracias por confiar en nosotros. 🐾</p><div class="bub"><b>¡Guau!</b> <strong>Tu casa ya está protegida.</strong><br><span style="color:#666">En unos minutos recibirás tu póliza en tu correo.</span></div><img src="${IMG.pug2}" alt=""></div>
@@ -589,7 +610,7 @@ const QS={
    qChoice('t1_valor',`¿Sabías el valor aproximado de ${S.tipo==='renta'?'tus cosas':'tu casa'}?`,['Sí, lo sabía','Más o menos, lo calculé','No, tuve que inventarlo'])+
    qChoice('t1_codigo','El paso del código de verificación…',['Fue claro y rápido','Lo hice, pero no entendí para qué era','Me hizo dudar en seguir'])+
    qText('t1_porque','¿Por qué elegiste ese paquete y esa forma de pago?')+
-   qChoice('t1_msi','¿Qué entendiste de los 12 meses sin intereses?',['Es el pago anual dividido en 12, con tarjeta de crédito','Es lo mismo que pagar mensual','Que me cobran 12 veces el precio anual','No me quedó claro'])},
+   qChoice('t1_msi','¿Qué entendiste de los meses sin intereses?',['Es el pago anual dividido en meses, con tarjeta de crédito','Es lo mismo que pagar mensual','Que me cobran varias veces el precio anual','No me quedó claro'])},
  q2:{titulo:'Preguntas · Tramo 2 de 3',intro:'Sobre la verificación de identidad y los datos de tu casa.',next:'pago',req:['t2_facil','t2_comodo','t2_coincide'],
   html:()=>qScale('t2_facil','¿Qué tan fácil fue esta parte?')+
    qScale('t2_comodo','¿Qué tan cómodo(a) te sentiste compartiendo tu identificación y tus datos?','Nada cómodo','Muy cómodo')+
