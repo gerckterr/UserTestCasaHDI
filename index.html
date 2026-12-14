@@ -445,7 +445,7 @@ const casaTxt=()=>`${rolTxt()} · ${fmt0(vNum())}`;
 function payInfo(){const p=price(curPk());
   if(S.per==='mensual') return {hoy:p.primer,txt:`Hoy ${fmt(p.primer)} y después 11 pagos de ${fmt(p.m)}`,forma:'Mensual'};
   if(S.pago==='msi') return {hoy:p.msi,txt:`12 pagos de ${fmt(p.msi)} sin intereses (total ${fmt(p.anual)})`,forma:'Anual · 12 MSI'};
-  return {hoy:p.anual,txt:`Un solo pago de ${fmt(p.anual)}`,forma:'Anual · contado'};
+  return {hoy:p.anual,txt:`Un solo pago de ${fmt(p.anual)}`,forma:'Anual · un solo pago'};
 }
 const V={};
 const rsLeft=()=>Math.max(0,Math.ceil(((S.resendAt||0)-Date.now())/1000));
@@ -509,8 +509,8 @@ V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk()),dn=S.tip
  const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<div class="pkm ${on?'on':''}"><button class="pkh" data-act="pkg" data-v="${k.id}"><span class="rad2">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm2"><span class="t"><strong>${k.n}</strong>${k.rec?'<i>RECOMENDADO</i>':''}</span><small>${k.d}</small></span><span class="pr2"><b>${an?fmt0(q.anual):fmt0(q.m)} MXN</b><small>${an?'al año':'al mes'}</small>${an?`<em>o 12 MSI de ${fmt(q.msi)}</em>`:''}</span></button>${on?`<div class="cov2">${covList.map(([n,ix])=>`<div><span>${SH}${n}:</span><span>${covVal(COV[ix][2][PIDX[k.id]])}</span></div>`).join('')}<button class="lnk" data-act="comparar">Ver todas las coberturas</button></div>`:''}</div>`}).join('');
  const box=an?`<div class="big"><b>${fmt(p.anual)}</b><span>/año</span></div><span class="fine" style="margin-top:-10px">Precios en pesos mexicanos (MXN)</span>
   <span class="save" style="margin-top:-6px">o 12 meses sin intereses de ${fmt(p.msi)}</span>
-  <div class="brk"><div><span class="cap">De contado</span><b>1 pago de ${fmt0(p.anual)} MXN</b></div><div><span class="cap">A 12 meses sin intereses</span><b>12 pagos de ${fmt(p.msi)} MXN</b><span class="fine">Con tarjeta de crédito de bancos participantes</span></div></div>
-  <span class="note2">${svg('pago','#00672A',16)}Eliges contado o 12 meses sin intereses al pagar, cuando ingresas tu tarjeta.</span>`
+  <div class="brk"><div><span class="cap">En un solo pago</span><b>1 pago de ${fmt0(p.anual)} MXN</b></div><div><span class="cap">A 12 meses sin intereses</span><b>12 pagos de ${fmt(p.msi)} MXN</b><span class="fine">Con tarjeta de crédito de bancos participantes</span></div></div>
+  <span class="note2">${svg('pago','#00672A',16)}Eliges un solo pago o 12 meses sin intereses al pagar, cuando ingresas tu tarjeta.</span>`
  :`<div class="big"><b>${fmt(p.m)}</b><span>/mes</span></div><span class="fine" style="margin-top:-10px">Precios en pesos mexicanos (MXN)</span>
   <span class="save" style="margin-top:-6px;font-size:13px">Ahorra ${fmt0(p.ahorro)} pagando anual.</span>
   <div class="brk"><div><span class="cap">Primer pago hoy</span><b>${fmt0(p.primer)} MXN</b></div><div><span class="cap">Después</span><b>11 pagos de ${fmt0(p.m)} MXN</b></div></div>`;
@@ -554,7 +554,7 @@ V.pago=()=>{const p=price(curPk()),an=S.per==='anual',pi=payInfo();return `${hea
   <div class="it">${svg('casa','#5A9E17',18)}<span>${rolTxt()}</span><b>${fmt0(vNum())}</b></div>
   <div class="it">${svg('poliza','#5A9E17',18)}<span>Paquete</span><b>${esc(curPk().n)}</b></div>
   <div class="it">${svg('pago','#5A9E17',18)}<span>Forma de pago</span><select data-act="perSel" aria-label="Forma de pago"><option value="anual" ${an?'selected':''}>Anual</option><option value="mensual" ${an?'':'selected'}>Mensual</option></select></div>
-  ${an?`<h2 style="margin-top:14px">Método de pago</h2><span class="lbl">¿En cuántos pagos?</span><div style="display:flex;gap:8px"><button class="pill ${S.pago==='contado'?'on':''}" data-act="pago" data-v="contado">Contado</button><button class="pill ${S.pago==='msi'?'on':''}" data-act="pago" data-v="msi">12 MSI</button></div>
+  ${an?`<h2 style="margin-top:14px">Método de pago</h2><span class="lbl">¿En cuántos pagos?</span><div style="display:flex;gap:8px"><button class="pill ${S.pago==='contado'?'on':''}" data-act="pago" data-v="contado">Un solo pago</button><button class="pill ${S.pago==='msi'?'on':''}" data-act="pago" data-v="msi">12 MSI</button></div>
    <div class="tot"><span>${S.pago==='msi'?'12 cargos mensuales a tu tarjeta de crédito de:':'Un solo cargo a tu tarjeta de:'}</span><b>${fmt(S.pago==='msi'?p.msi:p.anual)}</b></div>${S.pago==='msi'?`<span class="fine" style="text-align:right">Total ${fmt(p.anual)} · sin intereses</span>`:''}`
   :`<h2 style="margin-top:14px">Tus pagos</h2><div class="tot"><span>Hoy se cargará a tu tarjeta:</span><b>${fmt(p.primer)}</b></div><span class="fine" style="text-align:right">Después, 11 cargos mensuales de ${fmt(p.m)}</span>`}
  </div>
