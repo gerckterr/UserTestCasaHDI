@@ -345,16 +345,16 @@ const vig=`${today.getDate()} ${MES[today.getMonth()]} ${today.getFullYear()+1}`
 const PROMO={descuento:10,plazos:[3,6,9,12]};
 const MAXMSI=Math.max(...PROMO.plazos);
 const lista=x=>PROMO.descuento?r2(x/(1-PROMO.descuento/100)):x;
-const EXP=350; // gastos de expedición, se cobran en el primer pago mensual y van incluidos en el anual
+const EXP=0; // gastos de expedición, se cobran en el primer pago mensual y van incluidos en el anual
 const PKG={
  dueno:[
-  {id:'completo',n:'Completo',d:'Cobertura completa',m:1450,rec:true},
-  {id:'intermedio',n:'Intermedio',d:'Cobertura estándar',m:980},
-  {id:'basico',n:'Básico',d:'Cobertura básica',m:650}],
+  {id:'completo',n:'Completo',d:'Cobertura completa',m:165,a:1800,rec:true},
+  {id:'intermedio',n:'Intermedio',d:'Cobertura estándar',m:125,a:1350},
+  {id:'basico',n:'Básico',d:'Cobertura básica',m:90,a:990}],
  renta:[
-  {id:'completo',n:'Completo',d:'Cobertura completa',m:520,rec:true},
-  {id:'intermedio',n:'Intermedio',d:'Cobertura estándar',m:360},
-  {id:'basico',n:'Básico',d:'Cobertura básica',m:240}]
+  {id:'completo',n:'Completo',d:'Cobertura completa',m:110,a:1200,rec:true},
+  {id:'intermedio',n:'Intermedio',d:'Cobertura estándar',m:82,a:900},
+  {id:'basico',n:'Básico',d:'Cobertura básica',m:60,a:650}]
 };
 const COV=[
  ['Responsabilidad Civil Familiar','Estés donde estés te respaldamos a ti y a tu familia por daños accidentales a terceros, ¡incluso si estás de vacaciones fuera del país!',[1000000,1000000,1000000]],
@@ -371,7 +371,7 @@ const COV=[
 const PIDX={completo:0,intermedio:1,basico:2};
 const covVal=v=>v==null?'N/A':v==='V'?fmt0(vNum()):fmt0(v);
 const covRows=()=>COV.filter(c=>!c[3]||c[3]===S.tipo);
-const price=p=>{const m=p.m,primer=m+EXP,anual=r2((m*12+EXP)*0.92),msi=r2(anual/MAXMSI),totMens=r2(primer+11*m);return{m,primer,anual,msi,totMens,ahorro:r2(totMens-anual)}};
+const price=p=>{const m=p.m,primer=m+EXP,anual=p.a,msi=r2(anual/MAXMSI),totMens=r2(primer+11*m);return{m,primer,anual,msi,totMens,ahorro:r2(totMens-anual)}};
 
 /* ---------- Estado de la sesión ---------- */
 const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
