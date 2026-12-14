@@ -176,6 +176,36 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .cov{border-top:1px solid #eee;padding-top:8px;display:flex;flex-direction:column;gap:6px}
 .cov div{display:flex;justify-content:space-between;gap:10px;font-size:12px}
 .cov div span:last-child{font-weight:600;white-space:nowrap}
+.pks2{display:flex;flex-direction:column;gap:10px}
+.pkm{background:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pkh{display:flex;align-items:flex-start;gap:10px;background:none;border:0;padding:0;text-align:left;cursor:pointer;width:100%;color:inherit}
+.rad2{flex:none;margin-top:3px;width:22px;height:22px;border-radius:50%;border:2px solid #BDBDBD;display:flex;align-items:center;justify-content:center}
+.pkm.on .rad2{border-color:var(--l2)}
+.nm2{flex:1;display:flex;flex-direction:column}
+.nm2 .t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nm2 strong{font-size:20px;color:#9A9A9A}
+.pkm.on .nm2 strong{color:var(--g)}
+.nm2 i{font-style:normal;font-size:8px;font-weight:800;color:var(--l);background:var(--soft);border-radius:999px;padding:2px 6px}
+.nm2 small{font-size:11px;color:#9A9A9A}
+.pkm.on .nm2 small{color:#1F1F1F}
+.pr2{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.pr2 b{font-size:15px;color:#9A9A9A;white-space:nowrap}
+.pr2 small{font-size:10px;color:#9A9A9A}
+.pr2 em{font-style:normal;font-size:10px;font-weight:700;color:#9A9A9A;white-space:nowrap}
+.pkm.on .pr2 b,.pkm.on .pr2 em{color:var(--g)}
+.pkm.on .pr2 small{color:#1F1F1F}
+.cov2{display:flex;flex-direction:column;padding-left:32px}
+.cov2 div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:12px}
+.cov2 div+div{border-top:1px solid #eee}
+.cov2 div span:first-child{display:flex;gap:6px;align-items:center}
+.cov2 div span:last-child{white-space:nowrap}
+.cov2 .lnk{align-self:flex-start;font-size:12px;margin-top:4px}
+.brk{background:#EDEDED;border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.brk>div{display:flex;flex-direction:column}
+.brk>div+div{border-top:1px solid #CFCFCF;padding-top:8px}
+.brk b{font-size:14px}
+.note2{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#3A3A3A;line-height:1.4}
+.note2 svg{flex:none;margin-top:1px}
 .pay{background:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .pay h2{margin:0;font-size:17px;font-weight:800}
 .tg{height:44px;border:0;border-radius:999px;background:#E6E6E6;color:#4A4A4A;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
@@ -224,7 +254,7 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .pill{height:40px;border-radius:999px;border:1.5px solid var(--l);background:#fff;color:var(--g);padding:0 18px;font-size:15px;cursor:pointer}
 .pill.on{background:#66A81C;color:#fff;border-color:#66A81C}
 .form2 .inp input{border:1px solid #9a9a9a}
-.welcome{background:#7CB342;border-radius:20px;color:#fff;text-align:center;padding:26px 18px 0;overflow:hidden}
+.welcome{background:#77A930;border-radius:20px;color:#fff;text-align:center;padding:26px 18px 0;overflow:hidden}
 .welcome h2{margin:0;font-size:26px;font-weight:700}
 .welcome p{margin:4px 0 16px;font-size:14px;font-weight:600}
 .bub{background:#fff;color:#333;border-radius:16px;padding:12px 14px;max-width:220px;margin:0 auto;text-align:left;font-size:13px}
@@ -406,7 +436,8 @@ const field=(id,label,val,ph,opt={})=>`<div><label class="lbl" for="${id}">${lab
 const PIN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const curPk=()=>PKG[S.tipo||'dueno'].find(p=>p.id===S.pkg);
 const vNum=()=>Number(String(S.valor).replace(/[^\d]/g,''))||0;
-const casaTxt=()=>S.tipo==='renta'?`Inquilino · Tus cosas ${fmt0(vNum())}`:`Propietario · Casa ${fmt0(vNum())}`;
+const rolTxt=()=>S.tipo==='renta'?'Inquilino':'Propietario';
+const casaTxt=()=>`${rolTxt()} · ${fmt0(vNum())}`;
 function payInfo(){const p=price(curPk());
   if(S.per==='mensual') return {hoy:p.primer,txt:`Hoy ${fmt(p.primer)} y después 11 pagos de ${fmt(p.m)}`,forma:'Mensual'};
   if(S.pago==='msi') return {hoy:p.msi,txt:`12 pagos de ${fmt(p.msi)} sin intereses (total ${fmt(p.anual)})`,forma:'Anual · 12 MSI'};
@@ -468,21 +499,21 @@ V.contacto=()=>{const sent=S.sent;return `${header()}<div class="main">${stepper
  <div class="links" style="margin-top:8px"><button class="lnk small" data-act="cambiarNum"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg> Cambiar número</button><span id="rs">${rsHtml()}</span></div></div>
  <button class="cta" data-act="codigoOk">Confirmar y continuar</button>`
  :`<button class="cta" data-act="contactoOk">Enviar código de verificación</button>`}</div>`};
-V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk());
- const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<button class="pk ${on?'on':''}" data-act="pkg" data-v="${k.id}"><div class="top"><span class="rad">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm"><strong>${k.n}</strong>${k.rec?'<span class="tag">RECOMENDADO</span>':''}<span>${k.d}</span></span><span class="pr"><b>${fmt(an?q.anual:q.m)}<em> ${an?'/año':'/mes'}</em></b>${an?`<small>o 12 MSI de ${fmt(q.msi)}</small>`:''}</span></div></button>`}).join('');
- const box=an?`<div class="big"><b>${fmt(p.anual)}</b><span>/año</span></div><span class="fine" style="margin-top:-8px">Precios en pesos mexicanos (MXN)</span>
-  <div class="msi"><div class="r"><span class="ico">${svg('pago','#00672A',20)}</span><div><strong>o 12 meses sin intereses de ${fmt(p.msi)}</strong><p>Con tarjeta de crédito de bancos participantes. Pagas menos al mes que en mensual (${fmt(p.m)}).</p></div></div></div>
-  <span class="save">Ahorras ${fmt(p.ahorro)} vs. pago mensual.</span>
-  <div class="split"><div><span class="cap">De contado</span><b>Un pago de ${fmt(p.anual)}</b></div><div><span class="cap">A 12 meses sin intereses</span><b>12 pagos de ${fmt(p.msi)}</b></div></div>
-  <span class="fine">Eliges contado o meses sin intereses al pagar con tu tarjeta.</span>`
- :`<div><span class="cap">Primer pago</span><div class="big"><b>${fmt(p.primer)}</b><span>hoy</span></div><span class="fine">Precios en pesos mexicanos (MXN)</span></div>
-  <div class="after"><span class="cap">Después</span><b>11 pagos de ${fmt(p.m)}</b></div>
-  <div class="msi"><div class="r"><span class="ico">${svg('pago','#00672A',20)}</span><div><strong>Paga anual a 12 MSI: ${fmt(p.msi)}/mes y ahorras ${fmt(p.ahorro)}</strong><p>Con tarjeta de crédito de bancos participantes.</p></div></div><button class="tg" style="background:#fff;border:1.5px solid var(--l);color:var(--g)" data-act="aAnual">Cambiar a anual</button></div>`;
- return `${header()}<div class="main wide">${stepper(3)}
+V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk()),dn=S.tipo!=='renta';
+ const covList=dn?[['Tu casa (Edificio)',6],['Responsabilidad Civil Familiar',0],['Robo',2],['Electrodomésticos',3]]:[['Tus cosas (Incendio Contenidos)',4],['Responsabilidad Civil Familiar',0],['Robo',2],['Electrodomésticos',3]];
+ const SH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg>';
+ const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<div class="pkm ${on?'on':''}"><button class="pkh" data-act="pkg" data-v="${k.id}"><span class="rad2">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm2"><span class="t"><strong>${k.n}</strong>${k.rec?'<i>RECOMENDADO</i>':''}</span><small>${k.d}</small></span><span class="pr2"><b>${an?fmt0(q.anual):fmt0(q.m)} MXN</b><small>${an?'al año':'al mes'}</small>${an?`<em>o 12 MSI de ${fmt(q.msi)}</em>`:''}</span></button>${on?`<div class="cov2">${covList.map(([n,ix])=>`<div><span>${SH}${n}:</span><span>${covVal(COV[ix][2][PIDX[k.id]])}</span></div>`).join('')}<button class="lnk" data-act="comparar">Ver todas las coberturas</button></div>`:''}</div>`}).join('');
+ const box=an?`<div class="big"><b>${fmt(p.anual)}</b><span>/año</span></div><span class="fine" style="margin-top:-10px">Precios en pesos mexicanos (MXN)</span>
+  <span class="save" style="margin-top:-6px">o 12 meses sin intereses de ${fmt(p.msi)}</span>
+  <div class="brk"><div><span class="cap">De contado</span><b>1 pago de ${fmt0(p.anual)} MXN</b></div><div><span class="cap">A 12 meses sin intereses</span><b>12 pagos de ${fmt(p.msi)} MXN</b><span class="fine">Con tarjeta de crédito de bancos participantes</span></div></div>
+  <span class="note2">${svg('pago','#00672A',16)}Eliges contado o 12 meses sin intereses al pagar, cuando ingresas tu tarjeta.</span>`
+ :`<div class="big"><b>${fmt(p.m)}</b><span>/mes</span></div><span class="fine" style="margin-top:-10px">Precios en pesos mexicanos (MXN)</span>
+  <span class="save" style="margin-top:-6px;font-size:13px">Ahorra ${fmt0(p.ahorro)} pagando anual.</span>
+  <div class="brk"><div><span class="cap">Primer pago hoy</span><b>${fmt0(p.primer)} MXN</b></div><div><span class="cap">Después</span><b>11 pagos de ${fmt0(p.m)} MXN</b></div></div>`;
+ return `${header()}<div class="main">${stepper(3)}
  <h1>Elige tu paquete</h1><p class="sub">${esc(casaTxt())}</p>
- <div class="pks">${cards}</div>
- <button class="lnk" style="align-self:center" data-act="comparar">Ver todas las coberturas</button>
  <section class="pay"><h2>Forma de pago</h2><div class="seg"><button class="tg ${an?'':'on'}" data-act="per" data-v="mensual">Mensual</button><button class="tg ${an?'on':''}" data-act="per" data-v="anual">Anual <i>12 MSI</i></button></div>${box}</section>
+ <div class="pks2">${cards}</div>
  <button class="cta" data-act="paqOk">Confirmar y continuar</button></div>`};
 V.identidad=()=>`${header()}<div class="main">${stepper(4)}
  <h1>Confirma tu identidad</h1><p class="sub">Validamos tu identidad para emitir tu póliza con tus datos correctos y evitar errores en la contratación.<br><br>Elige cómo prefieres compartir tus datos.</p>
@@ -516,25 +547,25 @@ V.poliza=()=>{const d=S.id,no=S.coincide==='no';return `${header()}<div class="m
 V.pago=()=>{const p=price(curPk()),an=S.per==='anual',pi=payInfo();return `${header()}<div class="main">${stepper(6)}
  <h1>Antes de emitir tu póliza</h1><p class="sub">Confirma que la información sea correcta y continúa con el pago.</p>
  <div class="sum"><h2>Tu seguro</h2>
-  <div class="it">${svg('casa','#5A9E17',18)}<span>Casa</span><b>${esc(casaTxt())}</b></div>
-  <div class="it">${svg('poliza','#5A9E17',18)}<span>Cobertura</span><b>${esc(curPk().n)}</b></div>
+  <div class="it">${svg('casa','#5A9E17',18)}<span>${rolTxt()}</span><b>${fmt0(vNum())}</b></div>
+  <div class="it">${svg('poliza','#5A9E17',18)}<span>Paquete</span><b>${esc(curPk().n)}</b></div>
   <div class="it">${svg('pago','#5A9E17',18)}<span>Forma de pago</span><select data-act="perSel" aria-label="Forma de pago"><option value="anual" ${an?'selected':''}>Anual</option><option value="mensual" ${an?'':'selected'}>Mensual</option></select></div>
   ${an?`<h2 style="margin-top:14px">Método de pago</h2><span class="lbl">¿En cuántos pagos?</span><div style="display:flex;gap:8px"><button class="pill ${S.pago==='contado'?'on':''}" data-act="pago" data-v="contado">Contado</button><button class="pill ${S.pago==='msi'?'on':''}" data-act="pago" data-v="msi">12 MSI</button></div>
    <div class="tot"><span>${S.pago==='msi'?'12 cargos mensuales a tu tarjeta de crédito de:':'Un solo cargo a tu tarjeta de:'}</span><b>${fmt(S.pago==='msi'?p.msi:p.anual)}</b></div>${S.pago==='msi'?`<span class="fine" style="text-align:right">Total ${fmt(p.anual)} · sin intereses</span>`:''}`
-  :`<div class="tot"><span>Hoy se cargará a tu tarjeta:</span><b>${fmt(p.primer)}</b></div><span class="fine" style="text-align:right">Después, 11 cargos mensuales de ${fmt(p.m)}</span>`}
+  :`<h2 style="margin-top:14px">Tus pagos</h2><div class="tot"><span>Hoy se cargará a tu tarjeta:</span><b>${fmt(p.primer)}</b></div><span class="fine" style="text-align:right">Después, 11 cargos mensuales de ${fmt(p.m)}</span>`}
  </div>
- <div class="card form2" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">Método de pago</h2>
+ <div class="card form2" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">${an&&S.pago==='msi'?'Tarjeta de crédito':'Datos de tu tarjeta'}</h2>
   ${field('num','Número de la tarjeta',S.card.num,'1234 5678 9874 6542',{mode:'numeric',hint:'Prototipo: la tarjeta es ficticia y ya viene capturada. Solo da clic en Pagar.'})}
   <div class="row2">${field('venc','Vencimiento',S.card.venc,'10/30',{mode:'numeric'})}${field('cvv','CVV',S.card.cvv,'123',{mode:'numeric'})}</div>
   ${field('titular','Nombre del titular',S.card.titular,'Como aparece en la tarjeta')}
  </div>
- <button class="cta" data-act="pagar">Pagar ${fmt(pi.hoy)}</button></div>`};
+ <button class="cta" data-act="pagar">${an&&S.pago==='msi'?'Confirmar pago a 12 MSI':'Confirmar pago de '+fmt(pi.hoy)}</button></div>`};
 V.listo=()=>{const pi=payInfo();return `${header()}<div class="main">
  <h1>¡Todo listo!</h1><p class="sub">Tu póliza ya está activa</p>
  <div class="welcome"><h2>¡Bienvenido a HDI!</h2><p>Gracias por confiar en nosotros. 🐾</p><div class="bub"><b>¡Guau!</b> <strong>Tu casa ya está protegida.</strong><br><span style="color:#666">En unos minutos recibirás tu póliza en tu correo.</span></div><img src="${IMG.pug2}" alt=""></div>
  <div class="sum"><h2>Resumen</h2>
-  <div class="it">${svg('casa','#5A9E17',18)}<span>Casa</span><b>${esc(casaTxt())}</b></div>
-  <div class="it">${svg('poliza','#5A9E17',18)}<span>Cobertura</span><b>${esc(curPk().n)}</b></div>
+  <div class="it">${svg('casa','#5A9E17',18)}<span>${rolTxt()}</span><b>${fmt0(vNum())}</b></div>
+  <div class="it">${svg('poliza','#5A9E17',18)}<span>Paquete</span><b>${esc(curPk().n)}</b></div>
   <div class="it">${svg('pago','#5A9E17',18)}<span>Forma de pago</span><b>${esc(pi.forma)}</b></div>
   <div class="it"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Vigencia</span><b>${vig}</b></div>
   <div class="it">${svg('poliza','#5A9E17',18)}<span>No. póliza</span><b>HDI-${esc(sid.slice(-5).toUpperCase())}</b></div>
