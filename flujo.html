@@ -249,6 +249,20 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .opt strong{color:var(--g);font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .opt small{font-size:11px;color:#333}
 .opt .tag{background:var(--soft);color:var(--l);align-self:center}
+.idg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.idg>div{grid-column:1/-1}
+.idg .f-ext,.idg .f-int{grid-column:auto}
+.inp select:disabled{color:#9A9A9A;background:#F2F2F2}
+.inp select{appearance:none;-webkit-appearance:none}
+@media (min-width:900px){
+ .main.mid{max-width:820px}
+ .idg{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .idg .f-nom,.idg .f-ape{grid-column:span 6}
+ .idg .f-nac{grid-column:span 3}.idg .f-cp{grid-column:span 3}.idg .f-cal{grid-column:span 6}
+ .idg .f-col{grid-column:span 5}.idg .f-ext,.idg .f-int{grid-column:span 2}.idg .f-gen{grid-column:span 3}
+ .idg .f-gen .seg{gap:6px}.idg .f-gen .chip{font-size:14px}
+ .main.mid .cta{align-self:flex-end}
+}
 .ok{background:var(--soft);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;color:var(--g);font-weight:700;font-size:14px}
 .scan{background:#2b2b2b;border-radius:18px;aspect-ratio:1.4;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;position:relative;overflow:hidden}
 .scan .frame{position:absolute;inset:16% 10%;border:3px dashed #9be05a;border-radius:12px}
@@ -550,20 +564,28 @@ V.ine=()=>`${header()}<div class="main">${stepper(4)}
  <div class="note">Prototipo: no se usa tu cámara ni se procesa ningún documento.</div>
  <button class="cta" data-act="foto" ${S.leyendo?'disabled':''}>Tomar foto</button>
  <button class="lnk" style="align-self:center" data-act="idm" data-v="manual">Prefiero capturar mis datos</button></div>`;
-V.datos=()=>{const ine=S.idm==='ine',d=S.id;return `${header()}<div class="main">${stepper(4)}
+const COLS=cp=>cp==='03100'?['Del Valle Centro','Del Valle Norte','Del Valle Sur']:['Centro','Jardines del Valle','Las Flores','San José'];
+V.datos=()=>{const ine=S.idm==='ine',d=S.id,cpOk=/^\d{5}$/.test(d.cp||'');
+ const col=`<div class="f-col"><label class="lbl" for="colonia">Colonia <i>*</i></label><div class="inp"><select id="colonia" data-f="colonia" ${cpOk?'':'disabled'} class="${S.err.colonia?'bad':''}"><option value="">${cpOk?'Selecciona tu colonia':'Escribe tu código postal'}</option>${cpOk?COLS(d.cp).map(c=>`<option ${d.colonia===c?'selected':''}>${esc(c)}</option>`).join(''):''}</select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5F5F" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>${S.err.colonia?`<div class="errm">${S.err.colonia}</div>`:''}</div>`;
+ const gen=`<div class="f-gen"><span class="lbl">Género <i>*</i></span><div class="seg">${['Mujer','Hombre'].map(g=>`<button class="chip ${d.genero===g?'on':''}" data-act="gen" data-v="${g}">${g}</button>`).join('')}</div>${S.err.genero?`<div class="errm">${S.err.genero}</div>`:''}</div>`;
+ return `${header()}<div class="main mid">${stepper(4)}
  <h1>${ine?'Verifiquemos tu identidad':'Completa tus datos'}</h1>
  ${ine?'<div class="ok">✓ ¡Listo! Ya validamos tu identidad. Revisa que tus datos estén bien.</div>':'<p class="sub">Sin problema, captura tus datos tal como aparecen en tu identificación.</p>'}
- ${field('nombre','Nombre(s)',d.nombre,'Ej. María Fernanda')}
- ${field('apellidos','Apellidos',d.apellidos,'Ej. López Ramírez')}
- ${field('nac','Fecha de nacimiento',d.nac,'DD/MM/AAAA',{mode:'numeric'})}
- ${field('cp','Código postal',d.cp,'Ej. 03100',{mode:'numeric'})}
- ${field('calle','Calle',d.calle,'Ej. Av. Insurgentes Sur',{ico:PIN})}
- <div class="row2">${field('colonia','Colonia',d.colonia,'Ej. Del Valle')}${field('municipio','Municipio',d.municipio,'Ej. Benito Juárez')}</div>
- <div class="row2">${field('ext','Num. Ext',d.ext,'125')}${field('int','Num. Int',d.int,'A1',{req:false})}</div>
- <button class="cta" data-act="datosOk">Continuar</button></div>`};
+ <div class="idg">
+ <div class="f-nom">${field('nombre','Nombre(s)',d.nombre,'Ej. María Fernanda')}</div>
+ <div class="f-ape">${field('apellidos','Apellidos',d.apellidos,'Ej. López Ramírez')}</div>
+ <div class="f-nac">${field('nac','Fecha de nacimiento',d.nac,'DD/MM/AAAA',{mode:'numeric'})}</div>
+ <div class="f-cp">${field('cp','Código postal',d.cp,'Ej. 03100',{mode:'numeric',max:5,ico:PIN})}</div>
+ <div class="f-cal">${field('calle','Calle',d.calle,'Ej. Av. Insurgentes Sur',{ico:PIN})}</div>
+ ${col}
+ <div class="f-ext">${field('ext','Número Ext',d.ext,'125')}</div>
+ <div class="f-int">${field('int','Número Int',d.int,'A1',{req:false})}</div>
+ ${gen}
+ </div>
+ <button class="cta" data-act="datosOk">Confirmar y continuar</button></div>`};
 V.poliza=()=>{const d=S.id,no=S.coincide==='no';return `${header()}<div class="main">${stepper(5)}
  <h1>¡Tu póliza está casi lista!</h1><p class="sub">Solo nos faltan unos datos de tu casa para emitir tu póliza.</p>
- <div class="addr"><b>Domicilio que nos diste</b>${esc(`${d.calle||''} ${d.ext||''}${d.int?' int. '+d.int:''}, ${d.colonia||''}, ${d.municipio||''}, CP ${d.cp||''}`)}</div>
+ <div class="addr"><b>Domicilio que nos diste</b>${esc(`${d.calle||''} ${d.ext||''}${d.int?' int. '+d.int:''}, ${d.colonia||''}, CP ${d.cp||''}`)}</div>
  <div><span class="lbl">¿Los datos anteriores corresponden a la casa que quieres asegurar?</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,140px))"><button class="chip ${S.coincide==='si'?'on':''}" data-act="coin" data-v="si">Sí</button><button class="chip ${no?'on':''}" data-act="coin" data-v="no">No</button></div>${S.err.coincide?`<div class="errm">${S.err.coincide}</div>`:''}</div>
  ${no?`${field('dcalle','Calle',S.dom.dcalle,'Ej. Av. Insurgentes',{ico:PIN})}<div class="row2">${field('dcolonia','Colonia',S.dom.dcolonia,'Ej. Del Valle',{ico:PIN})}${field('dmunicipio','Municipio',S.dom.dmunicipio,'Ej. Guanajuato',{ico:PIN})}</div><div class="row2">${field('dext','Num. Ext',S.dom.dext,'125',{ico:PIN})}${field('dint','Num. Int',S.dom.dint,'A1',{ico:PIN,req:false})}</div>`:''}
  ${S.coincide?`<div><span class="lbl">¿Cuántos pisos tiene la casa?</span><div class="seg c4">${['1','2','3','4 o más'].map(v=>`<button class="chip ${S.pisos===v?'on':''}" data-act="pisos" data-v="${v}">${v}</button>`).join('')}</div>${S.err.pisos?`<div class="errm">${S.err.pisos}</div>`:''}</div>
@@ -706,8 +728,9 @@ const A={
   R.respuestas['t'+k[1]]=out;if(k==='q3'){R.completo=true;R.fin=localStamp(new Date());R.ultimo_paso='fin';save(true)}go(d.next)},
  idm(e){S.idm=e.dataset.v;R.eleccion.identidad=S.idm;if(S.scr==='ine')R.eleccion.identidad='ine_luego_manual';
   if(S.idm==='ine'){S.leyendo=false;go('ine')}else{S.id={};go('datos')}},
- foto(){S.leyendo=true;render();setTimeout(()=>{S.leyendo=false;S.id={nombre:'María Fernanda',apellidos:'López Ramírez',nac:'14/03/1990',cp:'03100',calle:'Av. Insurgentes Sur',colonia:'Del Valle',municipio:'Benito Juárez',ext:'125',int:'A1'};if(S.scr==='ine')go('datos')},1800)},
- datosOk(){S.err={};if(!need(S.id,['nombre','apellidos','nac','cp','calle','colonia','municipio','ext'])){render();return}if(!S.rfc)S.rfc=rfcGen();go('poliza')},
+ foto(){S.leyendo=true;render();setTimeout(()=>{S.leyendo=false;S.id={nombre:'María Fernanda',apellidos:'López Ramírez',nac:'14/03/1990',cp:'03100',calle:'Av. Insurgentes Sur',colonia:'Del Valle Centro',ext:'125',int:'A1',genero:'Mujer'};if(S.scr==='ine')go('datos')},1800)},
+ gen(e){S.id.genero=e.dataset.v;delete S.err.genero;render()},
+ datosOk(){S.err={};if(!need(S.id,['nombre','apellidos','nac','cp','calle','colonia','ext','genero'])){render();return}if(!S.rfc)S.rfc=rfcGen();go('poliza')},
  coin(e){S.coincide=e.dataset.v;R.eleccion.coincide=S.coincide;render()},
  pisos(e){S.pisos=e.dataset.v;render()},
  polizaOk(){S.err={};if(!S.coincide){S.err.coincide='Elige Sí o No';render();return}
@@ -740,13 +763,15 @@ document.addEventListener('input',e=>{
     if(v.length>1){v.slice(0,6).split('').forEach((c,j)=>{if(i+j<6)S.code[i+j]=c});render();$(`[data-otp="${Math.min(5,i+v.length)}"]`)?.focus();return}
     S.code[i]=v;t.value=v;if(v&&i<5)$(`[data-otp="${i+1}"]`).focus();return}
   const f=t.dataset.f;if(!f)return;
+  if(S.err[f]&&t.value.trim()){delete S.err[f];t.classList.remove('bad');const m=t.closest('.inp')?.nextElementSibling;if(m&&m.classList.contains('errm'))m.remove()}
   if(f==='valor'){const n=t.value.replace(/\D/g,'').slice(0,9);S.valor=n?Number(n).toLocaleString('es-MX'):'';t.value=S.valor?'$'+S.valor:'';return}
   if(f==='cel'){const v=t.value.replace(/\D/g,'').slice(0,10);S.cel=v;if(t.value!==v)t.value=v;return}
   if(f==='email'){S.email=t.value;return}
   if(f==='rfc'){S.rfc=t.value.toUpperCase().slice(0,13);t.value=S.rfc;return}
   if(f.startsWith('d')&&S.scr==='poliza'){S.dom[f]=t.value;return}
   if(S.scr==='pago'){S.card[f]=t.value;return}
-  S.id[f]=t.value;
+  S.id[f]=f==='cp'?t.value.replace(/\D/g,'').slice(0,5):t.value;
+  if(f==='cp'){t.value=S.id.cp;const ok=/^\d{5}$/.test(S.id.cp);if(ok!==S._cpOk){S._cpOk=ok;if(!COLS(S.id.cp).includes(S.id.colonia))S.id.colonia='';render();const e=$('#cp');if(e){e.focus();e.setSelectionRange(99,99)}}}
 });
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.otp!=null&&e.key==='Backspace'&&!t.value){const i=+t.dataset.otp;if(i>0){S.code[i-1]='';const p=$(`[data-otp="${i-1}"]`);p.value='';p.focus()}}});
 if(!DEMO&&location.hash==='#resultados'){S.scr='res';loadRes()}else render();
