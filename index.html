@@ -359,7 +359,8 @@ const price=p=>{const m=p.m,primer=m+EXP,anual=r2((m*12+EXP)*0.92),msi=r2(anual/
 /* ---------- Estado de la sesión ---------- */
 const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const t0=Date.now();
-const S={scr:'intro',tipo:null,valor:'',email:'',cel:'',acepto:false,code:['','','','','',''],pkg:'completo',per:'anual',idm:null,id:{},coincide:null,pisos:null,dom:{},rfc:'',pago:'contado',card:{num:'4111 1111 1111 1111',venc:'10/30',cvv:'123',titular:'María Fernanda López'},q:{},err:{}};
+const DEMO=/flujo/.test(location.pathname)||location.hash==='#flujo';
+const S={scr:DEMO?'landing':'intro',tipo:null,valor:'',email:'',cel:'',acepto:false,code:['','','','','',''],pkg:'completo',per:'anual',idm:null,id:{},coincide:null,pisos:null,dom:{},rfc:'',pago:'contado',card:{num:'4111 1111 1111 1111',venc:'10/30',cvv:'123',titular:'María Fernanda López'},q:{},err:{}};
 const R={sid,version:'casa-v1',escala:'1 a 5, 5 = muy fácil / muy de acuerdo',inicio:localStamp(new Date()),dispositivo:innerWidth<700?'mobile':'desktop',perfil:{},pasos:[],ultimo_paso:'intro',max_idx:0,eleccion:{},eventos:{},atorado:[],respuestas:{},completo:false,abandono:false};
 const FUN=['landing','casa','contacto','codigo','paquetes','identidad','poliza','pago','listo'];
 const FUNL=['Portada','Casa','Contacto','Código','Paquetes','Identidad','Póliza','Pago','Listo'];
@@ -380,6 +381,7 @@ addEventListener('pagehide',()=>sendSheet(true));
 /* ---------- Guardado: base de datos de Claude (solo dentro de claude.ai) ---------- */
 let db=null,uid=null,map=null,dbOK=false,saving=false,again=false,savedOnce=false;
 async function save(now){
+  if(DEMO) return;
   sendSheet(now);
   if(!dbOK) return; if(saving){again=true;return}
   saving=true;
@@ -403,6 +405,8 @@ async function save(now){
 })();
 
 function go(scr){
+  if(DEMO&&scr==='q1') scr='identidad';
+  if(DEMO&&scr==='q2') scr='pago';
   S.scr=scr; S.err={};
   if(FUN.includes(scr)){const i=FUN.indexOf(scr);R.max_idx=Math.max(R.max_idx,i)}
   R.ultimo_paso=scr; R.pasos.push([scr,Math.round((Date.now()-t0)/1000)]);
@@ -430,7 +434,7 @@ function stepper(n){
   });
   return `<div>${n>1?`<button class="back" data-act="back">‹ Paso ${n} de 6</button>`:`<div class="back" style="cursor:default">Paso 1 de 6</div>`}<div class="stp">${h}</div></div>`;
 }
-const testbar=()=>{const t=TRAMO[S.scr];return t?`<div class="tbar"><span>Prueba · Tramo ${t} de 3</span><button data-act="atore">Me atoré</button></div>`:''};
+const testbar=()=>{if(DEMO)return '';const t=TRAMO[S.scr];return t?`<div class="tbar"><span>Prueba · Tramo ${t} de 3</span><button data-act="atore">Me atoré</button></div>`:''};
 const header=()=>`<div class="hdr"><img src="${IMG.logo}" alt="HDI Seguros"><button data-act="ayuda">¿Necesitas ayuda?</button></div><div class="promo"><div class="pin"><b>12</b><div>meses sin intereses<small>contratando en línea</small></div></div><img class="ph" src="${IMG.house}" alt=""></div>`;
 const field=(id,label,val,ph,opt={})=>`<div><label class="lbl" for="${id}">${label}${opt.req===false?'':' <i>*</i>'}</label><div class="inp"><input id="${id}" data-f="${id}" value="${esc(val)}" placeholder="${esc(ph)}" ${opt.type?`type="${opt.type}"`:''} ${opt.mode?`inputmode="${opt.mode}"`:''} ${opt.max?`maxlength="${opt.max}"`:''} autocomplete="off" class="${S.err[id]?'bad':''}">${opt.ico||''}</div>${S.err[id]?`<div class="errm">${esc(S.err[id])}</div>`:opt.hint?`<div class="hint">${opt.hint}</div>`:''}</div>`;
 const PIN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
@@ -572,7 +576,7 @@ V.listo=()=>{const pi=payInfo();return `${header()}<div class="main">
   <div class="tot"><span style="font-size:17px">Pago realizado</span><b>${fmt(pi.hoy)}</b></div>
  </div>
  <button class="cta" data-act="descargar">Descargar Póliza</button>
- <button class="cta ghost" data-act="go" data-to="q3">Terminar y contestar las últimas preguntas</button></div>`};
+ ${DEMO?'<button class="cta ghost" data-act="go" data-to="landing">Volver al inicio</button>':'<button class="cta ghost" data-act="go" data-to="q3">Terminar y contestar las últimas preguntas</button>'}</div>`};
 
 /* ---------- Preguntas ---------- */
 function qScale(k,txt,lo='Muy difícil',hi='Muy fácil'){const v=S.q[k];return `<div class="qc"><p>${txt}</p><div class="sc">${[1,2,3,4,5].map(n=>`<button data-act="q" data-k="${k}" data-v="${n}" class="${v==n?'on':''}">${n}</button>`).join('')}</div><div class="scl"><span>1 · ${lo}</span><span>5 · ${hi}</span></div></div>`}
@@ -723,7 +727,7 @@ document.addEventListener('input',e=>{
   S.id[f]=t.value;
 });
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.otp!=null&&e.key==='Backspace'&&!t.value){const i=+t.dataset.otp;if(i>0){S.code[i-1]='';const p=$(`[data-otp="${i-1}"]`);p.value='';p.focus()}}});
-if(location.hash==='#resultados'){S.scr='res';loadRes()}else render();
+if(!DEMO&&location.hash==='#resultados'){S.scr='res';loadRes()}else render();
 }
 </script>
 </body>
