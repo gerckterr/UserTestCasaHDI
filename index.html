@@ -236,6 +236,9 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .vrng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #5A9E17;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .vrng:focus-visible{outline:2px solid #00672A;outline-offset:2px;border-radius:8px}
 .vlim{display:flex;justify-content:space-between;font-size:11px;color:#5F5F5F;padding:0 46px;margin-top:-8px}
+.vedif{font-size:12px;color:#5F5F5F;text-align:center}
+.vbox .inp+.hint,.vbox .hint{text-align:left}
+.vlink{align-self:center;border:0;background:none;padding:6px;font:inherit;font-size:12px;font-weight:600;color:var(--g);text-decoration:underline;cursor:pointer}
 .vtip{background:#F3F8EC;border-radius:12px;padding:10px 12px;display:flex;gap:8px;font-size:12px;line-height:1.4}
 .vtip svg{flex:none;margin-top:1px}
 .brands{display:flex;gap:5px}
@@ -619,11 +622,13 @@ V.landing=()=>`${header()}<div class="land">
  </div><div class="ln">© HDI CONNECT — sitio oficial de HDI SEGUROS 2026<div class="lg">Términos y condiciones | Políticas de privacidad | Aviso de privacidad | Seguridad de la Información | Términos y Condiciones en Medios Electrónicos</div></div></div>
 </div>`;
 function vSel(){const r=S.tipo==='renta',B=BANDS[S.tipo],i=S.vi,b=B[i],p=i/(B.length-1)*100;
+ const edif=r?'':'<span class="vedif">Este monto es la cobertura de <b>Tu casa (Edificio)</b>.</span>';
+ if(S.vman)return `<section class="vbox">${field('valor',r?'Valor aproximado de tus cosas':'Valor aproximado de tu casa',S.valor?'$'+S.valor:'',r?'Ej. $500,000':'Ej. $2,000,000',{mode:'numeric',hint:r?'Entre $50 mil y $7.5 millones':'Entre $500 mil y $15 millones'})}${edif}<button class="vlink" data-act="vman">Mejor elegir un rango</button></section>`;
  return `<section class="vbox"><span class="lbl">${r?'Valor aproximado de tus cosas':'Valor aproximado de tu casa'}</span>
  <div class="vr" aria-live="polite"><small>Entre</small><b id="vtxt">${bandTxt(b)}</b><span id="vins">Te aseguramos por ${fmt0(b[1])}</span></div>
  <div class="vsl"><button class="vpm" data-act="vstep" data-v="-1" aria-label="Bajar rango"><span>−</span></button><input class="vrng" id="vr" type="range" min="0" max="${B.length-1}" step="1" value="${i}" style="--p:${p}%" aria-label="${r?'Valor de tus cosas':'Valor de tu casa'}" aria-valuetext="Entre ${bandTxt(b)}"><button class="vpm" data-act="vstep" data-v="1" aria-label="Subir rango"><span>+</span></button></div>
  <div class="vlim"><span>${limTxt(B[0][0])}</span><span>${limTxt(B[B.length-1][1])}</span></div>
- <div class="vtip"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><b>¿No sabes cuánto vale?</b> ${r?'Suma lo que te costaría volver a comprar muebles, ropa, electrodomésticos y aparatos.':'Piensa en cuánto costaría volver a construirla, sin contar el terreno.'}</span></div></section>`}
+ <div class="vtip"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><b>¿No sabes cuánto vale?</b> ${r?'Suma lo que te costaría volver a comprar muebles, ropa, electrodomésticos y aparatos.':'Piensa en cuánto costaría volver a construirla, sin contar el terreno.'}</span></div>${edif}<button class="vlink" data-act="vman">Prefiero escribir el monto exacto</button></section>`}
 V.casa=()=>{const r=S.tipo==='renta';return `${header()}<div class="main">${stepper(1)}
  <h1>Cuéntanos sobre tu casa</h1><p class="sub">Con esto calculamos tu precio. Un aproximado es suficiente.</p>
  <div><span class="lbl">Eres dueño o rentas <i>*</i></span><div class="seg"><button class="chip ${S.tipo==='dueno'?'on':''}" data-act="tipo" data-v="dueno">Soy Dueño</button><button class="chip ${r?'on':''}" data-act="tipo" data-v="renta">Rento</button></div>${S.err.tipo?`<div class="errm">${S.err.tipo}</div>`:''}</div>
@@ -832,12 +837,13 @@ const A={
  atoreSeguir(){R.atorado.push({paso:S.scr,motivo:$('#mot').value.slice(0,600),seg:Math.round((Date.now()-t0)/1000)});close();save();toast('Gracias, lo anotamos.')},
  atoreSalir(){R.atorado.push({paso:S.scr,motivo:$('#mot').value.slice(0,600),seg:Math.round((Date.now()-t0)/1000)});R.abandono=true;R.fin=localStamp(new Date());close();save(true);go('fin')},
  close(){close()},
- tipo(e){const ch=S.tipo!==e.dataset.v;S.tipo=e.dataset.v;if(ch)setBand(VDEF[S.tipo]);delete S.err.tipo;render()},
+ tipo(e){const ch=S.tipo!==e.dataset.v;S.tipo=e.dataset.v;if(ch){S.vman=false;setBand(VDEF[S.tipo])}delete S.err.tipo;render()},
+ vman(){if(S.vman){const v=vNum(),B=BANDS[S.tipo];let k=B.findIndex(b=>v<=b[1]);if(k<0)k=B.length-1;setBand(v?k:S.vi);delete S.err.valor}else ev('valor_manual');S.vman=!S.vman;render();if(S.vman)setTimeout(()=>$('#valor')?.focus(),0)},
  vstep(e){setBand(S.vi+Number(e.dataset.v));ev('valor_boton');render()},
  casaOk(){S.err={};if(!S.tipo){S.err.tipo='Elige una opción para continuar';render();return}
   const v=vNum(),[lo,hi]=S.tipo==='renta'?[50000,7500000]:[500000,15000000];
   if(!v)S.err.valor='Escribe un valor aproximado';else if(v<lo||v>hi)S.err.valor=`Escribe un valor entre ${fmt0(lo)} y ${fmt0(hi)}`;
-  if(S.err.valor){render();return}R.eleccion.tipo=S.tipo;R.eleccion.valor=v;go('contacto')},
+  if(S.err.valor){render();return}R.eleccion.tipo=S.tipo;R.eleccion.valor=v;R.eleccion.valor_modo=S.vman?'manual':'rango';go('contacto')},
  acepto(e){S.acepto=e.checked},
  contactoOk(){S.err={};if(!/^\S+@\S+\.\S+$/.test(S.email))S.err.email='Revisa tu correo, parece incompleto';if(String(S.cel).replace(/\D/g,'').length!==10)S.err.cel='Escribe tu celular a 10 dígitos';if(!S.acepto)S.err.acepto='Acepta para que podamos enviarte tu cotización';if(Object.keys(S.err).length){render();return}
   S.sent=true;S.resendAt=Date.now()+30000;R.max_idx=Math.max(R.max_idx,FUN.indexOf('codigo'));R.pasos.push(['codigo',Math.round((Date.now()-t0)/1000)]);R.ultimo_paso='codigo';save();render();setTimeout(()=>$('[data-otp="0"]')?.focus(),0)},
