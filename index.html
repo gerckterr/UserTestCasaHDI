@@ -237,6 +237,23 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .vlim{display:flex;justify-content:space-between;font-size:11px;color:#5F5F5F;padding:0 46px;margin-top:-8px}
 .vtip{background:#F3F8EC;border-radius:12px;padding:10px 12px;display:flex;gap:8px;font-size:12px;line-height:1.4}
 .vtip svg{flex:none;margin-top:1px}
+.brands{display:flex;gap:5px}
+.brands span{height:22px;padding:0 7px;border-radius:5px;border:1px solid #D6D6D6;background:#fff;font-size:9px;font-weight:800;color:#4A4A4A;display:flex;align-items:center;letter-spacing:.2px}
+.btag{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:800;color:#1A3E8C;border:1px solid #C9D4EE;border-radius:4px;padding:3px 6px;background:#fff;pointer-events:none}
+.bank{display:flex;gap:6px;align-items:center;font-size:12px;color:#00672A;font-weight:600;margin-top:-4px}
+.opt2.dis{background:#F7F7F7;cursor:not-allowed}
+.opt2.dis .ot{color:#B5B5B5}
+.opt2.dis .rad3{border-color:#DADADA}
+.opt2 small{font-size:11px;color:#9A9A9A;text-align:right}
+.noc{border:1.5px dashed #CFCFCF;border-radius:14px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.noc b{font-size:13px}.noc span{font-size:12px;color:#5F5F5F;line-height:1.4}
+.auto{background:#F3F8EC;border-radius:12px;padding:10px 12px;display:flex;gap:8px;font-size:12px;line-height:1.4;margin-top:10px}
+.auto svg{flex:none;margin-top:1px}
+.paybtn{gap:8px}
+.secure{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin-top:-2px}
+.secure span{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:#00672A}
+.secure small{font-size:11px;color:#5F5F5F;line-height:1.4;max-width:340px}
+@media (min-width:900px){body .secure{align-items:flex-start;text-align:left}}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tags span{font-size:10px;font-weight:800;border-radius:999px;padding:3px 8px;text-transform:uppercase}
 .tdesc{background:#D9480F;color:#fff}
@@ -687,23 +704,40 @@ V.poliza=()=>{const d=S.id,no=S.coincide==='no';return `${header()}<div class="m
  ${S.coincide?`<div><span class="lbl">¿Cuántos pisos tiene la casa?</span><div class="seg c4">${['1','2','3','4 o más'].map(v=>`<button class="chip ${S.pisos===v?'on':''}" data-act="pisos" data-v="${v}">${v}</button>`).join('')}</div>${S.err.pisos?`<div class="errm">${S.err.pisos}</div>`:''}</div>
  ${field('rfc','RFC',S.rfc,'Ej. XAXX010101000',{hint:'ⓘ Generamos tu RFC automáticamente con tus datos. Revísalo y corrígelo si algo no coincide.'})}`:''}
  <button class="cta" data-act="polizaOk">Continuar</button></div>`};
-V.pago=()=>{const p=price(curPk()),an=S.per==='anual',pi=payInfo();return `${header()}<div class="main">${stepper(6)}
+/* Plazos que el banco de la tarjeta no ofrece (ejemplo del prototipo) */
+const BANCO_NO=[9];
+const cardDig=()=>String(S.card.num||'').replace(/\D/g,'');
+const brand=()=>{const d=cardDig();return /^4/.test(d)?'VISA':/^(5[1-5]|2[2-7])/.test(d)?'MASTERCARD':''};
+const cardReady=()=>cardDig().length>=6;
+const LOCKI=(c='#00672A',w=14)=>`<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`;
+const proxCargo=()=>{const d=new Date(today);d.setMonth(d.getMonth()+1);return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`};
+V.pago=()=>{const p=price(curPk()),an=S.per==='anual',pi=payInfo(),ok=cardReady(),br=brand();
+ if(an&&BANCO_NO.includes(+String(S.pago).slice(3)))S.pago='contado';
+ const msi=an&&/^msi/.test(S.pago),n=msi?+S.pago.slice(3):0;
+ const opts=[['contado','En un solo pago',fmt(p.anual),false],...PROMO.plazos.map(k=>['msi'+k,`${k} meses sin intereses`,`${k} de ${fmt(r2(p.anual/k))}`,BANCO_NO.includes(k)])];
+ return `${header()}<div class="main">${stepper(6)}
  <h1>Antes de emitir tu póliza</h1><p class="sub">Confirma que la información sea correcta y continúa con el pago.</p>
  <div class="sum"><h2>Tu seguro</h2>
   <div class="it">${svg('casa','#5A9E17',18)}<span>${rolTxt()}</span><b>${fmt0(vNum())}</b></div>
   <div class="it">${svg('poliza','#5A9E17',18)}<span>Paquete</span><b>${esc(curPk().n)}</b></div>
-  <div class="it">${svg('pago','#5A9E17',18)}<span>Forma de pago</span><select data-act="perSel" aria-label="Forma de pago"><option value="anual" ${an?'selected':''}>Anual</option><option value="mensual" ${an?'':'selected'}>Mensual</option></select></div>
-  ${an?`<h2 style="margin-top:14px">Método de pago</h2><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl">¿En cuántos pagos?</span>${PROMO.descuento?`<span class="fine"><s>${fmt(lista(p.anual))}</s> <b style="color:#D9480F">-${PROMO.descuento}%</b></span>`:''}</div>
-   <div class="opts">${[['contado','En un solo pago',`1 pago de ${fmt(p.anual)}`],...PROMO.plazos.map(n=>['msi'+n,`${n} meses sin intereses`,`${n} pagos de ${fmt(r2(p.anual/n))}`])].map(([v,t,a])=>`<button class="opt2 ${S.pago===v?'on':''}" data-act="pago" data-v="${v}"><span class="rad3"></span><span class="ot">${t}</span><b>${a}</b></button>`).join('')}</div>
-   <span class="fine" style="margin-top:8px">Total ${fmt(p.anual)}${PROMO.descuento?` con ${PROMO.descuento}% de descuento`:''} · sin intereses. Los plazos disponibles dependen del banco de tu tarjeta.</span>`
-  :`<h2 style="margin-top:14px">Tus pagos</h2><div class="tot"><span>Hoy se cargará a tu tarjeta:</span><b>${fmt(p.primer)}</b></div><span class="fine" style="text-align:right">Después, 11 cargos mensuales de ${fmt(p.m)}</span>`}
+  <div class="it" style="border-bottom:0">${svg('pago','#5A9E17',18)}<span>Forma de pago</span><select data-act="perSel" aria-label="Forma de pago"><option value="anual" ${an?'selected':''}>Anual</option><option value="mensual" ${an?'':'selected'}>Mensual</option></select></div>
  </div>
- <div class="card form2" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">${an&&/^msi/.test(S.pago)?'Tarjeta de crédito':'Datos de tu tarjeta'}</h2>
-  ${field('num','Número de la tarjeta',S.card.num,'1234 5678 9874 6542',{mode:'numeric',hint:'Prototipo: la tarjeta es ficticia y ya viene capturada. Solo da clic en Pagar.'})}
-  <div class="row2">${field('venc','Vencimiento',S.card.venc,'10/30',{mode:'numeric'})}${field('cvv','CVV',S.card.cvv,'123',{mode:'numeric'})}</div>
-  ${field('titular','Nombre del titular',S.card.titular,'Como aparece en la tarjeta')}
+ ${an?'':`<div class="sum"><h2>Tus pagos</h2><div class="tot"><span>Hoy se cargará a tu tarjeta</span><b>${fmt(p.primer)}</b></div>
+  <div class="auto"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Después, <b>cada mes cargaremos ${fmt(p.m)} a esta tarjeta de forma automática</b>, 11 veces. Próximo cargo: ${proxCargo()}.</span></div></div>`}
+ <div class="card form2" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:18px">Datos de tu tarjeta</h2>
+  <div class="brands"><span>VISA</span><span>MASTERCARD</span></div>
+  ${field('num','Número de la tarjeta',S.card.num,'1234 5678 9874 6542',{mode:'numeric',req:false,ico:br?`<span class="btag">${br}</span>`:''})}
+  ${ok?`<span class="bank"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Tarjeta de crédito · Banco Ejemplo</span>`:''}
+  <div class="row2">${field('venc','Vencimiento',S.card.venc,'10/30',{mode:'numeric',req:false})}${field('cvv','CVV',S.card.cvv,'123',{mode:'numeric',req:false})}</div>
+  ${field('titular','Nombre como aparece en la tarjeta',S.card.titular,'Nombre y apellidos',{req:false})}
+  <span class="fine">Prototipo: la tarjeta es ficticia y ya viene capturada.</span>
  </div>
- <button class="cta" data-act="pagar">${an&&/^msi/.test(S.pago)?'Confirmar pago a '+S.pago.slice(3)+' MSI':'Confirmar pago de '+fmt(pi.hoy)}</button></div>`};
+ ${an?`<div class="sum"><h2>¿En cuántos pagos?</h2>
+  ${ok?`<div class="opts">${opts.map(([v,t,a,dis])=>`<button class="opt2 ${S.pago===v?'on':''} ${dis?'dis':''}" ${dis?'disabled aria-disabled="true"':`data-act="pago" data-v="${v}"`}><span class="rad3"></span><span class="ot">${t}</span>${dis?'<small>No disponible con tu tarjeta</small>':`<b>${a}</b>`}</button>`).join('')}</div>`
+  :`<div class="noc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><b>Escribe tu tarjeta para ver tus opciones</b><span>Te mostramos los meses sin intereses que ofrece tu banco: hasta ${MAXMSI} MSI.</span></div>`}
+  <span class="fine" style="margin-top:8px">Total <b style="color:var(--ink)">${fmt(p.anual)}</b>${PROMO.descuento?` <s>${fmt(lista(p.anual))}</s> <b style="color:#D9480F">-${PROMO.descuento}%</b>`:''} · sin intereses</span></div>`:''}
+ <button class="cta paybtn" data-act="pagar">${LOCKI('#fff',16)}${msi?`Pagar ${n} MSI de ${fmt(r2(p.anual/n))}`:'Pagar '+fmt(pi.hoy)}</button>
+ <div class="secure"><span>${LOCKI()}Pago seguro con HDI Seguros</span><small>Tus datos viajan cifrados y no guardamos el CVV. El cargo aparecerá en tu estado de cuenta como HDI SEGUROS.</small></div></div>`};
 V.listo=()=>{const pi=payInfo();return `${header()}<div class="main">
  <h1>¡Todo listo!</h1><p class="sub">Tu póliza ya está activa</p>
  <div class="welcome"><h2>¡Bienvenido a HDI!</h2><p>Gracias por confiar en nosotros. 🐾</p><div class="bub"><b>¡Guau!</b> <strong>Tu casa ya está protegida.</strong><br><span style="color:#666">En unos minutos recibirás tu póliza en tu correo.</span></div><img src="${IMG.pug2}" alt=""></div>
@@ -882,7 +916,7 @@ document.addEventListener('input',e=>{
   if(f==='email'){S.email=t.value;return}
   if(f==='rfc'){S.rfc=t.value.toUpperCase().slice(0,13);t.value=S.rfc;return}
   if(f.startsWith('d')&&S.scr==='poliza'){if(f==='dcp'){const v=t.value.replace(/\D/g,'').slice(0,5);t.value=v;S.dom.dcp=v;const ok=v.length===5;if(ok!==S._dcpOk){S._dcpOk=ok;if(!COLS(v).includes(S.dom.dcolonia))S.dom.dcolonia='';render();const e=$('#dcp');if(e){e.focus();e.setSelectionRange(9,9)}}return}S.dom[f]=t.value;return}
-  if(S.scr==='pago'){S.card[f]=t.value;return}
+  if(S.scr==='pago'){const b0=brand(),r0=cardReady();S.card[f]=t.value;if(f==='num'&&(brand()!==b0||cardReady()!==r0)){const pos=t.selectionStart;render();const n=$('#num');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}return}
   S.id[f]=f==='cp'?t.value.replace(/\D/g,'').slice(0,5):t.value;
   if(f==='cp'){t.value=S.id.cp;const ok=/^\d{5}$/.test(S.id.cp);if(ok!==S._cpOk){S._cpOk=ok;if(!COLS(S.id.cp).includes(S.id.colonia))S.id.colonia='';render();const e=$('#cp');if(e){e.focus();e.setSelectionRange(99,99)}}}
 });
