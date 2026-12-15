@@ -274,6 +274,8 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .addr{background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;color:#333}
 .addr b{display:block;color:var(--g);font-size:12px;margin-bottom:2px;font-weight:600}
 .sum{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:0}
+.cglink{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px auto 14px;color:#00672A;font-size:14px;font-weight:600;text-decoration:underline}
+@media (min-width:900px){body .cglink{justify-content:flex-start;margin:4px 0 14px}}
 .sum h2{margin:0 0 8px;font-size:20px;font-weight:700}
 .sum .it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eee;font-size:13px}
 .sum .it span{flex:1}
@@ -627,6 +629,7 @@ V.listo=()=>{const pi=payInfo();return `${header()}<div class="main">
   <div class="tot"><span style="font-size:17px">Pago realizado</span><b>${fmt(pi.hoy)}</b></div>
  </div>
  <button class="cta" data-act="descargar">Descargar Póliza</button>
+ <a class="cglink" href="#" data-act="condiciones"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Consulta las Condiciones Generales</a>
  ${DEMO?'<button class="cta ghost" data-act="go" data-to="landing">Volver al inicio</button>':'<button class="cta ghost" data-act="go" data-to="q3">Terminar y contestar las últimas preguntas</button>'}</div>`};
 
 /* ---------- Preguntas ---------- */
@@ -748,6 +751,7 @@ const A={
   const pi=payInfo();R.eleccion.periodicidad_final=S.per;R.eleccion.pago=S.per==='anual'?S.pago:'mensual';R.eleccion.cobrado_hoy=pi.hoy;R.eleccion.detalle=pi.txt;
   if(R.eleccion.periodicidad!==S.per)ev('cambio_periodicidad_en_pago');go('listo')},
  descargar(){ev('descargar_poliza');toast('En el sitio real aquí se descarga el PDF de tu póliza.')},
+ condiciones(){ev('ver_condiciones_generales');toast('En el sitio real aquí se abren las Condiciones Generales (PDF).')},
  copiar(){const t=$('#dump');navigator.clipboard?.writeText(t.value).then(()=>toast('Copiado'),()=>{t.select();toast('Selecciona y copia el texto')})},
  csv(){navigator.clipboard?.writeText(toCSV()).then(()=>toast('CSV copiado'),()=>toast('No se pudo copiar'))}
 };
