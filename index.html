@@ -212,6 +212,9 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 .cvt small{font-size:11px;line-height:1.35;color:#5F5F5F}
 .cov2 .cvr.no .cvn{color:#9A9A9A}
 .cov2 .cvr:active{background:#F3F8EC}
+.cvh{font-size:11px;font-weight:800;color:#1F1F1F;margin-top:10px;padding-top:10px;border-top:1px solid #DADADA}
+.cvs{font-size:10px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#5A9E17;margin-top:8px}
+.cvs+.cvr{border-top:0}
 .cov2 .lnk{align-self:flex-start;font-size:12px;margin-top:4px}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tags span{font-size:10px;font-weight:800;border-radius:999px;padding:3px 8px;text-transform:uppercase}
@@ -430,6 +433,12 @@ const COVX={
  1:['Si quien te ayuda en casa se accidenta o causa un daño','La persona que te ayuda con la limpieza se cae de una escalera en tu casa. Cubrimos sus gastos, hasta la suma de tu paquete.'],
  2:['Si por accidente dañas la casa que rentas','Se incendia la cocina del departamento que rentas. Te ayudamos a pagarle al dueño los daños, hasta la suma de tu paquete.'],
  9:['Hotel, renta o mudanza si no puedes vivir en tu casa','Un incendio deja tu casa inhabitable mientras se repara. Cubrimos el hotel o la renta y la mudanza de tus cosas, hasta la suma de tu paquete.'],
+ 0:['Daños que tú o tu familia causen a otros por accidente, incluso de viaje'],
+ 3:['Si entran a robar a tu casa, incluso tu dinero en efectivo'],
+ 4:['Reparación o reposición por corto circuito, explosión o mala instalación'],
+ 5:['Tus cosas, por incendio, rayo o explosión'],
+ 6:['Lo que tienes dentro si tu refrigerador se daña'],
+ 8:['Limpieza y retiro de escombros después de un daño'],
  10:['Ventanas y vidrios rotos por accidente','Se rompe por accidente el ventanal de tu sala. Pagamos la reparación o reposición; tú pagas un deducible de $1,000.']
 };
 const covVal=v=>v==null?'N/A':v==='V'?fmt0(vNum()):fmt0(v);
@@ -585,12 +594,14 @@ V.contacto=()=>{const sent=S.sent;return `${header()}<div class="main">${stepper
  :`<button class="cta" data-act="contactoOk">Enviar código de verificación</button>`}</div>`};
 V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk()),dn=S.tipo!=='renta';
  const covList=dn?[['Tu casa (Edificio)',7],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',9],['Cristales',10]]:[['Responsabilidad Civil Arrendatario',2],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',9],['Cristales',10]];
+ const ROW=(n,ix,pk)=>{const v=COV[ix][2][PIDX[pk]],no=v==null;return `<button class="cvr${no?' no':''}" data-act="cob" data-i="${ix}">${no?NOI:SH}<span class="cvt"><span class="cvn"><b>${n}</b><span>${no?'No incluye':covVal(v)}</span></span><small>${COVX[ix]?COVX[ix][0]:''}</small></span>${CHEV}</button>`};
+ const keyIx=covList.map(x=>x[1]),rest=COV.map((c,i)=>i).filter(i=>!keyIx.includes(i)&&(!COV[i][3]||COV[i][3]===S.tipo));
  const NOI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
  const LVL={completo:3,intermedio:2,basico:1};
  const CHEV='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
  const STARS=(n,on)=>`<span class="stars" role="img" aria-label="${n} de 3 estrellas">${[0,1,2].map(i=>`<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${i<n?(on?'#F5B400':'#9A9A9A'):(on?'#9A9A9A':'#E0E0E0')}" stroke="${i<n?(on?'#C98A00':'#8A8A8A'):(on?'#7A7A7A':'#BDBDBD')}" stroke-width="1.2" stroke-linejoin="round"/></svg>`).join('')}</span>`;
  const SH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg>';
- const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<div class="pkm ${on?'on':''}"><button class="pkh" data-act="pkg" data-v="${k.id}"><span class="rad2">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm2"><span class="st">${STARS(LVL[k.id],on)}${k.rec?'<i>RECOMENDADO</i>':''}</span><strong>${k.n}</strong></span><span class="pr2">${an&&PROMO.descuento?`<small class="was"><s>${fmt0(lista(q.anual))}</s> <b>-${PROMO.descuento}%</b></small>`:''}<b>${an?fmt0(q.anual):fmt0(q.m)} MXN<small> ${an?'al año':'al mes'}</small></b>${an?`<em>o hasta ${MAXMSI} MSI</em>`:''}</span></button>${on?`<div class="cov2">${covList.map(([n,ix])=>{const v=COV[ix][2][PIDX[k.id]],no=v==null;return `<button class="cvr${no?' no':''}" data-act="cob" data-i="${ix}">${no?NOI:SH}<span class="cvt"><span class="cvn"><b>${n}</b><span>${no?'No incluye':covVal(v)}</span></span><small>${COVX[ix]?COVX[ix][0]:''}</small></span>${CHEV}</button>`}).join('')}<button class="lnk" data-act="comparar">Ver todas las coberturas</button></div>`:''}</div>`}).join('');
+ const cards=L.map(k=>{const q=price(k),on=k.id===S.pkg;return `<div class="pkm ${on?'on':''}"><button class="pkh" data-act="pkg" data-v="${k.id}"><span class="rad2">${on?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="4"><path d="M5 12l5 5L20 7"/></svg>':''}</span><span class="nm2"><span class="st">${STARS(LVL[k.id],on)}${k.rec?'<i>RECOMENDADO</i>':''}</span><strong>${k.n}</strong></span><span class="pr2">${an&&PROMO.descuento?`<small class="was"><s>${fmt0(lista(q.anual))}</s> <b>-${PROMO.descuento}%</b></small>`:''}<b>${an?fmt0(q.anual):fmt0(q.m)} MXN<small> ${an?'al año':'al mes'}</small></b>${an?`<em>o hasta ${MAXMSI} MSI</em>`:''}</span></button>${on?`<div class="cov2">${covList.map(([n,ix])=>ROW(n,ix,k.id)).join('')}${S.allCov?`<span class="cvh">También incluye</span>${['Mi Bienestar','Mis Cosas','Mi Casa'].map(sec=>{const r=rest.filter(i=>SECC(i)===sec);return r.length?`<span class="cvs">${sec}</span>${r.map(i=>ROW(COV[i][0],i,k.id)).join('')}`:''}).join('')}`:''}<button class="lnk" data-act="todasCob" aria-expanded="${!!S.allCov}">${S.allCov?'Ver menos coberturas':`Ver todas las coberturas (${rest.length} más)`}</button></div>`:''}</div>`}).join('');
  const plz=PROMO.plazos.length>1?PROMO.plazos.slice(0,-1).join(', ')+' o '+MAXMSI:String(MAXMSI);
  const box=an?`<div class="tags">${PROMO.descuento?`<span class="tdesc">${PROMO.descuento}% de descuento</span>`:''}<span class="tmsi">Hasta ${MAXMSI} MSI</span></div>
   <div>${PROMO.descuento?`<s class="was2">${fmt(lista(p.anual))}</s>`:''}<div class="big"><b>${fmt(p.anual)}</b><span>/año</span></div><span class="fine">Precios en pesos mexicanos (MXN)</span></div>
@@ -775,6 +786,7 @@ const A={
   <div class="bpk"><b>En cada paquete</b>${L.map(k=>{const v=c[2][PIDX[k.id]],on=k.id===S.pkg;return `<div class="${v==null?'no':''}"><span>${on?`<b>${k.n}</b><i>Tu elección</i>`:k.n}</span>${v==null?`<span>${X}No incluye</span>`:`<strong>${covVal(v)}</strong>`}</div>`}).join('')}</div>
   <button class="lnk2" data-act="condiciones">Consulta límites y exclusiones en las Condiciones Generales</button>
   <button class="cta" data-act="close">Entendido</button>`,'bs');bsDrag()},
+ todasCob(){S.allCov=!S.allCov;if(S.allCov)ev('ver_todas_coberturas');render()},
  comparar(){ev('ver_coberturas');const L=PKG[S.tipo],an=S.per==='anual',sel=PIDX[S.pkg];
   const NO='<svg class="no" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#65A518" stroke-width="1.6" aria-label="No incluye"><circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
   const cell=(v,i)=>`<td class="${i===sel?'hl':''}">${v==null?NO:covVal(v)}</td>`;
