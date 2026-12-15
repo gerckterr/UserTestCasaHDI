@@ -622,7 +622,7 @@ V.landing=()=>`${header()}<div class="land">
  </div><div class="ln">© HDI CONNECT — sitio oficial de HDI SEGUROS 2026<div class="lg">Términos y condiciones | Políticas de privacidad | Aviso de privacidad | Seguridad de la Información | Términos y Condiciones en Medios Electrónicos</div></div></div>
 </div>`;
 function vSel(){const r=S.tipo==='renta',B=BANDS[S.tipo],i=S.vi,b=B[i],p=i/(B.length-1)*100;
- const edif=r?'':'<span class="vedif">Este monto es la cobertura de <b>Tu casa (Edificio)</b>.</span>';
+ const edif='';
  if(S.vman)return `<section class="vbox">${field('valor',r?'Valor aproximado de tus cosas':'Valor aproximado de tu casa',S.valor?'$'+S.valor:'',r?'Ej. $500,000':'Ej. $2,000,000',{mode:'numeric',hint:r?'Entre $50 mil y $7.5 millones':'Entre $500 mil y $15 millones'})}${edif}<button class="vlink" data-act="vman">Mejor elegir un rango</button></section>`;
  return `<section class="vbox"><span class="lbl">${r?'Valor aproximado de tus cosas':'Valor aproximado de tu casa'}</span>
  <div class="vr" aria-live="polite"><small>Entre</small><b id="vtxt">${bandTxt(b)}</b><span id="vins">Te aseguramos por ${fmt0(b[1])}</span></div>
