@@ -377,6 +377,7 @@ const PKG={
 const COV=[
  ['Responsabilidad Civil Familiar','Estés donde estés te respaldamos a ti y a tu familia por daños accidentales a terceros, ¡incluso si estás de vacaciones fuera del país!',[1000000,1000000,1000000]],
  ['Responsabilidad Civil Laboral','Si la persona que te ayuda en las labores domésticas causa daños a terceros o si sufre algún accidente durante su trabajo, ¡lo cubrimos!',[1000000,500000,500000]],
+ ['Responsabilidad Civil Arrendatario','Si por accidente dañas la casa que rentas, por ejemplo en un incendio, te respaldamos con lo que tengas que pagarle al dueño.',[1000000,1000000,1000000],'renta'],
  ['Robo','Si un día entran a robar a tu casa y se llevan todo, hasta tu dinero en efectivo, ¡estás cubierto!',[100000,100000,250000]],
  ['Electrodomésticos','Que un corto circuito, una explosión o incluso una mala instalación, no te dejen sin tus aparatos de uso doméstico, ¡nosotros pagamos la reparación o reposición!',[100000,100000,250000]],
  ['Incendio Contenidos','Protegemos todas tus cosas de los daños que puedan sufrir por incendio, rayo o explosión.',[50000,50000,250000]],
@@ -539,7 +540,7 @@ V.contacto=()=>{const sent=S.sent;return `${header()}<div class="main">${stepper
  <button class="cta" data-act="codigoOk">Confirmar y continuar</button>`
  :`<button class="cta" data-act="contactoOk">Enviar código de verificación</button>`}</div>`};
 V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk()),dn=S.tipo!=='renta';
- const covList=dn?[['Tu casa (Edificio)',6],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',8],['Cristales',9]]:[['Responsabilidad Civil Familiar',0],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',8],['Cristales',9]];
+ const covList=dn?[['Tu casa (Edificio)',7],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',9],['Cristales',10]]:[['Responsabilidad Civil Arrendatario',2],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',9],['Cristales',10]];
  const NOI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
  const LVL={completo:3,intermedio:2,basico:1};
  const STARS=(n,on)=>`<span class="stars" role="img" aria-label="${n} de 3 estrellas">${[0,1,2].map(i=>`<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="${i<n?(on?'#F5B400':'#9A9A9A'):(on?'#9A9A9A':'#E0E0E0')}" stroke="${i<n?(on?'#C98A00':'#8A8A8A'):(on?'#7A7A7A':'#BDBDBD')}" stroke-width="1.2" stroke-linejoin="round"/></svg>`).join('')}</span>`;
