@@ -6,8 +6,8 @@
  * Instalación: ver README.md del repositorio.
  */
 
-const HOJA_SESIONES = 'Sesiones';
-const HOJA_ATORADOS = 'Me atoré';
+const HOJA_SESIONES = 'Sesiones R2';
+const HOJA_ATORADOS = 'Me atoré R2';
 
 const PASOS = ['landing', 'casa', 'contacto', 'codigo', 'paquetes', 'q1', 'identidad', 'ine', 'datos',
   'poliza', 'q2', 'pago', 'listo', 'q3', 'fin'];
@@ -28,6 +28,7 @@ const COLUMNAS = [
   ['abandono_me_atore', s => s.abandono ? 'Sí' : 'No'],
   ['dueno_o_renta', s => e(s).tipo === 'renta' ? 'Renta' : e(s).tipo === 'dueno' ? 'Dueño' : ''],
   ['valor_declarado', s => e(s).valor || ''],
+  ['valor_modo', s => e(s).valor_modo || ''],
   ['paquete', s => e(s).paquete || ''],
   ['periodicidad_en_paquetes', s => e(s).periodicidad || ''],
   ['periodicidad_al_pagar', s => e(s).periodicidad_final || ''],
@@ -43,8 +44,9 @@ const COLUMNAS = [
   ['seg_tramo3', s => tramo(s, 'pago', 'q3')],
   ['seg_total', s => tramo(s, 'landing', 'fin')],
   ['t1_facil', s => r(s, 't1', 't1_facil')],
-  ['t1_sabia_valor', s => r(s, 't1', 't1_valor')],
-  ['t1_codigo', s => r(s, 't1', 't1_codigo')],
+  ['t1_como_eligio_valor', s => r(s, 't1', 't1_valor')],
+  ['t1_claro_que_cubre', s => r(s, 't1', 't1_cobertura')],
+  ['t1_diferencia_paquetes', s => r(s, 't1', 't1_dif')],
   ['t1_por_que_paquete', s => r(s, 't1', 't1_porque')],
   ['t1_entendio_msi', s => r(s, 't1', 't1_msi')],
   ['t2_facil', s => r(s, 't2', 't2_facil')],
@@ -54,6 +56,7 @@ const COLUMNAS = [
   ['f_supe_en_que_paso', s => r(s, 't3', 'f_paso')],
   ['f_lenguaje_claro', s => r(s, 't3', 'f_lenguaje')],
   ['f_lo_hice_solo', s => r(s, 't3', 'f_solo')],
+  ['f_seguro_con_tarjeta', s => r(s, 't3', 'f_tarjeta')],
   ['f_contratarias', s => r(s, 't3', 'f_contratarias')],
   ['f_entendiste_cuanto_pagas', s => r(s, 't3', 'f_entendiste')],
   ['f_lo_mas_dificil', s => r(s, 't3', 'f_dificil')],
@@ -62,7 +65,12 @@ const COLUMNAS = [
   ['me_atore_detalle', s => (s.atorado || []).map(a => a.paso + ': ' + a.motivo).join(' | ')],
   ['ev_cambio_periodicidad', s => ev(s, 'cambio_periodicidad')],
   ['ev_cambiar_a_anual', s => ev(s, 'cambiar_a_anual')],
-  ['ev_ver_coberturas', s => ev(s, 'ver_coberturas')],
+  ['ev_ver_todas_coberturas', s => ev(s, 'ver_todas_coberturas')],
+  ['coberturas_abiertas', s => Object.keys(s.eventos || {}).filter(k => k.indexOf('cobertura_') === 0).reduce((t, k) => t + s.eventos[k], 0)],
+  ['coberturas_detalle', s => Object.keys(s.eventos || {}).filter(k => k.indexOf('cobertura_') === 0).map(k => k.slice(10) + ' ×' + s.eventos[k]).join(', ')],
+  ['ev_valor_boton', s => ev(s, 'valor_boton')],
+  ['ev_valor_manual', s => ev(s, 'valor_manual')],
+  ['ev_condiciones_generales', s => ev(s, 'ver_condiciones_generales')],
   ['ev_cambio_paquete', s => ev(s, 'cambio_paquete')],
   ['ev_codigo_error', s => ev(s, 'codigo_error')],
   ['ev_reenviar_codigo', s => ev(s, 'reenviar_codigo')],

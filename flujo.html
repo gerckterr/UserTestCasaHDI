@@ -503,7 +503,7 @@ const sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const t0=Date.now();
 const DEMO=/flujo/.test(location.pathname)||location.hash==='#flujo';
 const S={scr:DEMO?'landing':'intro',tipo:null,valor:'',email:'',cel:'',acepto:false,code:['','','','','',''],pkg:'completo',per:'anual',idm:null,id:{},coincide:null,pisos:null,dom:{},rfc:'',pago:'contado',card:{num:'4111 1111 1111 1111',venc:'10/30',cvv:'123',titular:'María Fernanda López'},q:{},err:{}};
-const R={sid,version:'casa-v1',escala:'1 a 5, 5 = muy fácil / muy de acuerdo',inicio:localStamp(new Date()),dispositivo:innerWidth<700?'mobile':'desktop',perfil:{},pasos:[],ultimo_paso:'intro',max_idx:0,eleccion:{},eventos:{},atorado:[],respuestas:{},completo:false,abandono:false};
+const R={sid,version:'casa-r2',escala:'1 a 5, 5 = muy fácil / muy de acuerdo',inicio:localStamp(new Date()),dispositivo:innerWidth<700?'mobile':'desktop',perfil:{},pasos:[],ultimo_paso:'intro',max_idx:0,eleccion:{},eventos:{},atorado:[],respuestas:{},completo:false,abandono:false};
 const FUN=['landing','casa','contacto','codigo','paquetes','identidad','poliza','pago','listo'];
 const FUNL=['Portada','Casa','Contacto','Código','Paquetes','Identidad','Póliza','Pago','Listo'];
 const ev=k=>{R.eventos[k]=(R.eventos[k]||0)+1;save()};
@@ -788,10 +788,11 @@ function qChoice(k,txt,opts){const v=S.q[k];return `<div class="qc"><p>${txt}</p
 function qText(k,txt,input){return `<div class="qc"><p>${txt}</p>${input?`<div class="inp"><input data-q="${k}" value="${esc(S.q[k]||'')}" style="border:1px solid #cfcfcf"></div>`:`<textarea data-q="${k}">${esc(S.q[k]||'')}</textarea>`}</div>`}
 window.qScale=qScale;window.qChoice=qChoice;window.qText=qText;
 const QS={
- q1:{titulo:'Preguntas · Tramo 1 de 3',intro:'Sobre lo que acabas de hacer: tu casa, tus datos de contacto y la elección de paquete.',next:'identidad',req:['t1_facil','t1_valor','t1_msi','t1_codigo'],
+ q1:{titulo:'Preguntas · Tramo 1 de 3',intro:'Sobre lo que acabas de hacer: tu casa, tus datos de contacto y la elección de paquete.',next:'identidad',req:['t1_facil','t1_valor','t1_cobertura','t1_dif','t1_msi'],
   html:()=>qScale('t1_facil','¿Qué tan fácil fue llegar hasta aquí?')+
-   qChoice('t1_valor',`¿Sabías el valor aproximado de ${S.tipo==='renta'?'tus cosas':'tu casa'}?`,['Sí, lo sabía','Más o menos, lo calculé','No, tuve que inventarlo'])+
-   qChoice('t1_codigo','El paso del código de verificación…',['Fue claro y rápido','Lo hice, pero no entendí para qué era','Me hizo dudar en seguir'])+
+   qChoice('t1_valor',`¿Cómo elegiste el valor de ${S.tipo==='renta'?'tus cosas':'tu casa'}?`,['Lo sabía y lo escribí','Usé la barra para acercarme','Lo calculé con la pista','Lo inventé'])+
+   qScale('t1_cobertura','¿Qué tan claro te quedó qué cubre el paquete que elegiste?','Nada claro','Muy claro')+
+   qChoice('t1_dif','¿Entendiste en qué se diferencian los paquetes?',['Sí','Más o menos','No'])+
    qText('t1_porque','¿Por qué elegiste ese paquete y esa forma de pago?')+
    qChoice('t1_msi','¿Qué entendiste de los meses sin intereses?',['Es el pago anual dividido en meses, con tarjeta de crédito','Es lo mismo que pagar mensual','Que me cobran varias veces el precio anual','No me quedó claro'])},
  q2:{titulo:'Preguntas · Tramo 2 de 3',intro:'Sobre la verificación de identidad y los datos de tu casa.',next:'pago',req:['t2_facil','t2_comodo','t2_coincide'],
@@ -799,10 +800,11 @@ const QS={
    qScale('t2_comodo','¿Qué tan cómodo(a) te sentiste compartiendo tu identificación y tus datos?','Nada cómodo','Muy cómodo')+
    qChoice('t2_coincide','La pregunta "¿Los datos anteriores corresponden a la casa que quieres asegurar?"…',['La entendí a la primera','Tuve que leerla dos veces','No entendí a qué datos se refería'])+
    qText('t2_duda','¿Algo te hizo dudar en esta parte? (opcional)')},
- q3:{titulo:'Preguntas finales',intro:'Ya terminaste. Estas preguntas son sobre todo el proceso.',next:'fin',req:['f_paso','f_lenguaje','f_solo','f_contratarias','f_entendiste'],
+ q3:{titulo:'Preguntas finales',intro:'Ya terminaste. Estas preguntas son sobre todo el proceso.',next:'fin',req:['f_paso','f_lenguaje','f_solo','f_tarjeta','f_contratarias','f_entendiste'],
   html:()=>qScale('f_paso','Siempre supe en qué paso iba.','Nada de acuerdo','Muy de acuerdo')+
    qScale('f_lenguaje','El lenguaje fue claro.','Nada de acuerdo','Muy de acuerdo')+
    qScale('f_solo','Lo pude hacer solo(a), sin ayuda.','Nada de acuerdo','Muy de acuerdo')+
+   qScale('f_tarjeta','¿Qué tan seguro(a) te sentiste al dar los datos de tu tarjeta?','Nada seguro','Muy seguro')+
    qChoice('f_contratarias','¿Contratarías tu seguro de casa así?',['Sí','Lo dudaría','No'])+
    qChoice('f_entendiste','¿Entendiste cuánto pagas y cuándo?',['Sí','Más o menos','No'])+
    qText('f_dificil','¿Qué fue lo más difícil o lo que más te hizo dudar?')+
