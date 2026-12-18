@@ -58,6 +58,14 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 <style>
 .stp{display:flex;align-items:center;gap:0;margin-top:2px}
 .back{font-size:12px;color:#9a9a9a;background:none;border:0;padding:0 0 6px;cursor:pointer}
+.stpt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;min-height:32px}
+.back2{font:inherit;font-size:13px;font-weight:600;color:var(--g);background:none;border:0;padding:6px 8px 6px 0;cursor:pointer}
+.okv{display:flex;gap:8px;align-items:center;background:#EEF6E4;color:#00672A;font-weight:600;font-size:14px;border-radius:12px;padding:12px 14px}
+.stpn{font-size:12px;color:#9a9a9a}
+button.dot{border:0;cursor:pointer;font:inherit}
+button.dot:hover{filter:brightness(1.08)}
+.edit{font:inherit;font-size:13px;font-weight:600;color:var(--g);text-decoration:underline;background:none;border:0;padding:4px 0 4px 6px;cursor:pointer}
+.it .edit{font-size:12px;margin-left:6px;padding:4px 0}
 .dot{width:40px;height:40px;border-radius:999px;background:#C9C9C9;display:flex;align-items:center;justify-content:center;flex:none}
 .dot.done{background:var(--l2)}
 .dot.act{background:var(--l2);width:auto;padding:0 16px;gap:6px;color:#fff;font-size:13px;font-weight:700}
@@ -572,9 +580,9 @@ function stepper(n){
   STEPS.forEach(([k,l],i)=>{
     const st=i+1<n?'done':i+1===n?'act':'';
     if(i) h+=`<i class="bar ${i<n?'done':''}"></i>`;
-    h+=`<span class="dot ${st}">${svg(k)}<em>${esc(l)}</em></span>`;
+    h+=st==='done'?`<button class="dot done" data-act="goStep" data-v="${i+1}" aria-label="Regresar a ${esc(l)}">${svg(k)}<em>${esc(l)}</em></button>`:`<span class="dot ${st}">${svg(k)}<em>${esc(l)}</em></span>`;
   });
-  return `<div>${n>1?`<button class="back" data-act="back">‹ Paso ${n} de 6</button>`:`<div class="back" style="cursor:default">Paso 1 de 6</div>`}<div class="stp">${h}</div></div>`;
+  return `<div><div class="stpt">${n>1?`<button class="back2" data-act="back">‹ Regresar</button>`:'<span></span>'}<span class="stpn">Paso ${n} de 6</span></div><div class="stp">${h}</div></div>`;
 }
 const testbar=()=>{if(DEMO)return '';const t=TRAMO[S.scr];return t?`<div class="tbar"><span>Prueba · Tramo ${t} de 3</span><button data-act="atore">Me atoré</button></div>`:''};
 const header=()=>`<div class="hdr"><img src="${IMG.logo}" alt="HDI Seguros"><button data-act="ayuda">¿Necesitas ayuda?</button></div><div class="promo"><div class="pin"><b>${MAXMSI}</b><div>meses sin intereses<small>contratando en línea</small></div></div><img class="ph" src="${IMG.house}" alt=""></div>`;
@@ -657,7 +665,7 @@ V.casa=()=>{const r=S.tipo==='renta';return `${header()}<div class="main">${step
  <div><span class="lbl">Eres dueño o rentas <i>*</i></span><div class="seg"><button class="chip ${S.tipo==='dueno'?'on':''}" data-act="tipo" data-v="dueno">Soy Dueño</button><button class="chip ${r?'on':''}" data-act="tipo" data-v="renta">Rento</button></div>${S.err.tipo?`<div class="errm">${S.err.tipo}</div>`:''}</div>
  ${S.tipo?vSel():''}
  <button class="cta" data-act="casaOk">Continuar</button></div>`};
-V.contacto=()=>{const sent=S.sent;return `${header()}<div class="main">${stepper(2)}
+V.contacto=()=>{const ver=S.verified&&S.vcel===S.cel&&S.vmail===S.email,sent=S.sent&&!ver;return `${header()}<div class="main">${stepper(2)}
  <h1>¿Dónde te contactamos?</h1><p class="sub">Con esto te enviamos tu cotización y guardamos tu precio.</p>
  ${field('email','Correo electrónico',S.email,'tú@correo.com',{type:'email',ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'})}
  ${field('cel','Teléfono celular',S.cel,'5500000000',{type:'tel',mode:'numeric',max:10,ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5A9E17" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>'})}
@@ -670,7 +678,7 @@ V.contacto=()=>{const sent=S.sent;return `${header()}<div class="main">${stepper
  ${S.err.code?`<div class="errm">${S.err.code}</div>`:''}
  <div class="links" style="margin-top:8px"><button class="lnk small" data-act="cambiarNum"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg> Cambiar número</button><span id="rs">${rsHtml()}</span></div></div>
  <button class="cta" data-act="codigoOk">Confirmar y continuar</button>`
- :`<button class="cta" data-act="contactoOk">Enviar código de verificación</button>`}</div>`};
+ :ver?`<div class="okv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Tu teléfono ya está verificado</div><button class="cta" data-act="contactoOk">Continuar</button>`:`<button class="cta" data-act="contactoOk">Enviar código de verificación</button>`}</div>`};
 V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk()),dn=S.tipo!=='renta';
  const covList=dn?[['Tu casa (Edificio)',7],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',9],['Cristales',10]]:[['Responsabilidad Civil Arrendatario',2],['Responsabilidad Civil Laboral',1],['Gastos extraordinarios',9],['Cristales',10]];
  const ROW=(n,ix,pk)=>{const v=COV[ix][2][PIDX[pk]],no=v==null;return `<button class="cvr${no?' no':''}" data-act="cob" data-i="${ix}">${no?NOI:SH}<span class="cvt"><span class="cvn"><b>${n}</b><span>${no?'No incluye':covVal(v)}</span></span><small>${COVX[ix]?COVX[ix][0]:''}</small></span>${CHEV}</button>`};
@@ -692,7 +700,7 @@ V.paquetes=()=>{const L=PKG[S.tipo],an=S.per==='anual',p=price(curPk()),dn=S.tip
   <span class="save" style="margin-top:-6px;font-size:13px">Ahorra ${fmt0(p.ahorro)} pagando anual.</span>
   <div class="brk"><div><span class="cap">Primer pago hoy</span><b>${fmt0(p.primer)} MXN</b></div><div><span class="cap">Después</span><b>11 pagos de ${fmt0(p.m)} MXN</b></div></div>`;
  return `${header()}<div class="main">${stepper(3)}
- <h1>Elige tu paquete</h1><p class="sub">${esc(casaTxt())}</p>
+ <h1>Elige tu paquete</h1><p class="sub">${esc(casaTxt())}<button class="edit" data-act="goStep" data-v="1">Cambiar</button></p>
  <section class="pay"><h2>Forma de pago</h2><div class="seg"><button class="tg ${an?'':'on'}" data-act="per" data-v="mensual">Mensual</button><button class="tg ${an?'on':''}" data-act="per" data-v="anual">Anual <i>${PROMO.descuento?'-'+PROMO.descuento+'%':MAXMSI+' MSI'}</i></button></div>${box}</section>
  <div class="pks2">${cards}</div>
  <button class="cta" data-act="paqOk">Confirmar y continuar</button></div>`};
@@ -730,7 +738,8 @@ V.poliza=()=>{const d=S.id,no=S.coincide==='no';return `${header()}<div class="m
  <div class="addr"><b>Domicilio que nos diste</b>${esc(`${d.calle||''} ${d.ext||''}${d.int?' int. '+d.int:''}, ${d.colonia||''}, CP ${d.cp||''}`)}</div>
  <div><span class="lbl">¿Los datos anteriores corresponden a la casa que quieres asegurar?</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,140px))"><button class="chip ${S.coincide==='si'?'on':''}" data-act="coin" data-v="si">Sí</button><button class="chip ${no?'on':''}" data-act="coin" data-v="no">No</button></div>${S.err.coincide?`<div class="errm">${S.err.coincide}</div>`:''}</div>
  ${no?`${field('dcalle','Calle',S.dom.dcalle,'Ej. Av. Insurgentes',{ico:PIN})}<div class="row2">${field('dcp','Código postal',S.dom.dcp,'Ej. 03100',{mode:'numeric',max:5,ico:PIN})}${(()=>{const ok=/^\d{5}$/.test(S.dom.dcp||'');return `<div><label class="lbl" for="dcolonia">Colonia <i>*</i></label><div class="inp"><select id="dcolonia" data-f="dcolonia" ${ok?'':'disabled'} class="${S.err.dcolonia?'bad':''}"><option value="">${ok?'Selecciona tu colonia':'Escribe tu código postal'}</option>${ok?COLS(S.dom.dcp).map(c=>`<option ${S.dom.dcolonia===c?'selected':''}>${esc(c)}</option>`).join(''):''}</select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5F5F" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>${S.err.dcolonia?`<div class="errm">${S.err.dcolonia}</div>`:''}</div>`})()}</div><div class="row2">${field('dext','Num. Ext',S.dom.dext,'125',{ico:PIN})}${field('dint','Num. Int',S.dom.dint,'A1',{ico:PIN,req:false})}</div>`:''}
- ${S.coincide?`<div><span class="lbl">¿Cuántos pisos tiene la casa?</span><div class="seg c4">${['1','2','3','4 o más'].map(v=>`<button class="chip ${S.pisos===v?'on':''}" data-act="pisos" data-v="${v}">${v}</button>`).join('')}</div>${S.err.pisos?`<div class="errm">${S.err.pisos}</div>`:''}</div>
+ ${S.coincide?`<div><span class="lbl">¿Qué tipo de vivienda es?</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['casa','Casa'],['depto','Departamento']].map(([v,t])=>`<button class="chip ${S.viv===v?'on':''}" data-act="viv" data-v="${v}">${t}</button>`).join('')}</div>${S.err.viv?`<div class="errm">${S.err.viv}</div>`:''}</div>
+ ${S.viv?`<div><span class="lbl">${S.viv==='depto'?'¿Cuántos pisos tiene el edificio?':'¿Cuántos pisos tiene la casa?'}</span><div class="seg c4">${(S.viv==='depto'?['1 a 3','4 a 10','11 a 20','21 o más']:['1','2','3','4 o más']).map(v=>`<button class="chip ${S.pisos===v?'on':''}" data-act="pisos" data-v="${v}">${v}</button>`).join('')}</div>${S.err.pisos?`<div class="errm">${S.err.pisos}</div>`:''}</div>`:''}
  ${field('rfc','RFC',S.rfc,'Ej. XAXX010101000',{hint:'ⓘ Generamos tu RFC automáticamente con tus datos. Revísalo y corrígelo si algo no coincide.'})}`:''}
  <button class="cta" data-act="polizaOk">Continuar</button></div>`};
 /* Plazos que el banco de la tarjeta no ofrece (ejemplo del prototipo) */
@@ -747,8 +756,8 @@ V.pago=()=>{const p=price(curPk()),an=S.per==='anual',pi=payInfo(),ok=cardReady(
  return `${header()}<div class="main">${stepper(6)}
  <h1>Antes de emitir tu póliza</h1><p class="sub">Confirma que la información sea correcta y continúa con el pago.</p>
  <div class="sum"><h2>Tu seguro</h2>
-  <div class="it">${svg('casa','#5A9E17',18)}<span>${rolTxt()}</span><b>${fmt0(vNum())}</b></div>
-  <div class="it">${svg('poliza','#5A9E17',18)}<span>Paquete</span><b>${esc(curPk().n)}</b></div>
+  <div class="it">${svg('casa','#5A9E17',18)}<span>${rolTxt()}</span><b>${fmt0(vNum())}</b><button class="edit" data-act="editPago" data-v="casa" aria-label="Cambiar valor">Cambiar</button></div>
+  <div class="it">${svg('poliza','#5A9E17',18)}<span>Paquete</span><b>${esc(curPk().n)}</b><button class="edit" data-act="editPago" data-v="paquetes" aria-label="Cambiar paquete">Cambiar</button></div>
   <div class="it" style="border-bottom:0">${svg('pago','#5A9E17',18)}<span>Forma de pago</span><select data-act="perSel" aria-label="Forma de pago"><option value="anual" ${an?'selected':''}>Anual</option><option value="mensual" ${an?'':'selected'}>Mensual</option></select></div>
  </div>
  ${an?'':`<div class="sum"><h2>Tus pagos</h2><div class="tot"><span>Hoy se cargará a tu tarjeta</span><b>${fmt(p.primer)}</b></div>
@@ -856,7 +865,9 @@ const A={
   R.perfil={nombre:S.q.nombre||'',seguro_casa:S.q.seguro_casa,compro_en_linea:S.q.linea};go('brief')},
  go(e){go(e.dataset.to)},
  verres(){S.scr='res';loadRes()},
- back(){ev('regresar');const m={casa:'landing',contacto:'casa',codigo:'contacto',paquetes:'contacto',identidad:'paquetes',ine:'identidad',datos:'identidad',poliza:'identidad',pago:'poliza'};go(m[S.scr]||'landing')},
+ editPago(e){ev('editar_'+e.dataset.v+'_desde_pago');S.fromPago=true;go(e.dataset.v)},
+ goStep(e){const t=['casa','contacto',S.verified?'paquetes':'contacto','identidad','poliza'][+e.dataset.v-1];ev('editar_'+t);go(t)},
+ back(){ev('regresar');if(S.scr==='paquetes'&&S.verified){go('casa');return}const m={casa:'landing',contacto:'casa',codigo:'contacto',paquetes:'contacto',identidad:'paquetes',ine:'identidad',datos:'identidad',poliza:'identidad',pago:'poliza'};go(m[S.scr]||'landing')},
  ayuda(){ev('ayuda');sheet(`<h3>¿Necesitas ayuda?</h3><p class="sub" style="margin:8px 0 16px">En el sitio real, aquí podrías escribirnos por WhatsApp o pedir que te llamemos.</p><button class="cta" data-act="close">Entendido</button>`)},
  atore(){sheet(`<h3>¿Te atoraste?</h3><p class="sub" style="margin:6px 0 12px">Cuéntanos qué pasó o qué esperabas que pasara.</p><textarea id="mot"></textarea><div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><button class="cta" data-act="atoreSeguir">Enviar y seguir intentando</button><button class="cta ghost" data-act="atoreSalir">Enviar y terminar aquí</button></div>`)},
  atoreSeguir(){R.atorado.push({paso:S.scr,motivo:$('#mot').value.slice(0,600),seg:Math.round((Date.now()-t0)/1000)});close();save();toast('Gracias, lo anotamos.')},
@@ -868,13 +879,13 @@ const A={
  casaOk(){S.err={};if(!S.tipo){S.err.tipo='Elige una opción para continuar';render();return}
   const v=vNum(),[lo,hi]=S.tipo==='renta'?[50000,7500000]:[500000,15000000];
   if(!v)S.err.valor='Escribe un valor aproximado';else if(v<lo||v>hi)S.err.valor=`Escribe un valor entre ${fmt0(lo)} y ${fmt0(hi)}`;
-  if(S.err.valor){render();return}R.eleccion.tipo=S.tipo;R.eleccion.valor=v;R.eleccion.valor_modo=S.vman?'manual':'rango';go('contacto')},
+  if(S.err.valor){render();return}R.eleccion.tipo=S.tipo;R.eleccion.valor=v;R.eleccion.valor_modo=S.vman?'manual':'rango';go(S.verified?(S.fromPago?'pago':'paquetes'):'contacto');S.fromPago=false},
  acepto(e){S.acepto=e.checked},
- contactoOk(){S.err={};if(!/^\S+@\S+\.\S+$/.test(S.email))S.err.email='Revisa tu correo, parece incompleto';if(String(S.cel).replace(/\D/g,'').length!==10)S.err.cel='Escribe tu celular a 10 dígitos';if(!S.acepto)S.err.acepto='Acepta para que podamos enviarte tu cotización';if(Object.keys(S.err).length){render();return}
+ contactoOk(){S.err={};if(S.verified&&S.vcel===S.cel&&S.vmail===S.email){go('paquetes');return}if(!/^\S+@\S+\.\S+$/.test(S.email))S.err.email='Revisa tu correo, parece incompleto';if(String(S.cel).replace(/\D/g,'').length!==10)S.err.cel='Escribe tu celular a 10 dígitos';if(!S.acepto)S.err.acepto='Acepta para que podamos enviarte tu cotización';if(Object.keys(S.err).length){render();return}
   S.sent=true;S.resendAt=Date.now()+30000;R.max_idx=Math.max(R.max_idx,FUN.indexOf('codigo'));R.pasos.push(['codigo',Math.round((Date.now()-t0)/1000)]);R.ultimo_paso='codigo';save();render();setTimeout(()=>$('[data-otp="0"]')?.focus(),0)},
  reenviar(){ev('reenviar_codigo');S.resendAt=Date.now()+30000;const e=$('#rs');if(e)e.innerHTML=rsHtml();toast('Te enviamos un nuevo código. (Prototipo: sigue siendo 482915)')},
  cambiarNum(){ev('cambiar_numero');S.sent=false;S.code=['','','','','',''];S.err={};render();setTimeout(()=>$('#cel')?.focus(),0)},
- codigoOk(){const c=S.code.join('');if(c!=='482915'){R.eventos.codigo_error=(R.eventos.codigo_error||0)+1;S.err.code=c.length<6?'Escribe los 6 dígitos del código':'El código no coincide, verifica e intenta de nuevo';render();return}go('paquetes')},
+ codigoOk(){const c=S.code.join('');if(c!=='482915'){R.eventos.codigo_error=(R.eventos.codigo_error||0)+1;S.err.code=c.length<6?'Escribe los 6 dígitos del código':'El código no coincide, verifica e intenta de nuevo';render();return}S.verified=true;S.vcel=S.cel;S.vmail=S.email;go('paquetes')},
  pkg(e){S.pkg=e.dataset.v;ev('cambio_paquete');render()},
  per(e){if(S.per!==e.dataset.v){S.per=e.dataset.v;ev('cambio_periodicidad');render()}},
  aAnual(){S.per='anual';ev('cambiar_a_anual');render()},
@@ -894,7 +905,7 @@ const A={
   <div class="scroll"><table class="ct"><thead><tr><th></th>${L.map((k,i)=>{const p=price(k);return `<th class="${i===sel?'hl top':''}"><b>${k.n}</b><small>${k.d}</small><span>${fmt(an?p.anual:p.m)} <em>${an?'al año':'al mes'}</em></span></th>`}).join('')}</tr></thead>
   <tbody>${covRows().map((c,ri,a)=>`<tr${ri===a.length-1?' class="last"':''}><th scope="row">${c[0]}</th>${c[2].map(cell).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="cf">Sumas aseguradas por paquete. Consulta las condiciones generales.</p>`,'cmp')},
- paqOk(){const p=price(curPk());R.eleccion.paquete=S.pkg;R.eleccion.periodicidad=S.per;R.eleccion.precio_paquetes=S.per==='anual'?{anual:p.anual,msi:p.msi}:{primer_pago:p.primer,despues:p.m};go('q1')},
+ paqOk(){const p=price(curPk());R.eleccion.paquete=S.pkg;R.eleccion.periodicidad=S.per;R.eleccion.precio_paquetes=S.per==='anual'?{anual:p.anual,msi:p.msi}:{primer_pago:p.primer,despues:p.m};if(S.fromPago){S.fromPago=false;go('pago');return}go(R.respuestas.t1?'identidad':'q1')},
  q(e){S.q[e.dataset.k]=isNaN(e.dataset.v)?e.dataset.v:Number(e.dataset.v);render()},
  qOk(e){const k=e.dataset.k,d=QS[k];if(d.req.some(r=>S.q[r]==null)){S.err.q='Contesta las preguntas marcadas con opciones para continuar.';render();return}
   const pre={q1:'t1_',q2:'t2_',q3:/^(t3_|f_)/}[k];const out={};Object.keys(S.q).forEach(x=>{if(typeof pre==='string'?x.startsWith(pre):pre.test(x))out[x]=S.q[x]});
@@ -905,10 +916,11 @@ const A={
  gen(e){S.id.genero=e.dataset.v;delete S.err.genero;render()},
  datosOk(){S.err={};if(!need(S.id,['nombre','apellidos','nac','cp','calle','colonia','ext','genero'])){render();return}if(!S.rfc)S.rfc=rfcGen();go('poliza')},
  coin(e){S.coincide=e.dataset.v;R.eleccion.coincide=S.coincide;render()},
- pisos(e){S.pisos=e.dataset.v;render()},
+ pisos(e){S.pisos=e.dataset.v;delete S.err.pisos;render()},
+ viv(e){if(S.viv!==e.dataset.v)S.pisos=null;S.viv=e.dataset.v;delete S.err.viv;render()},
  polizaOk(){S.err={};if(!S.coincide){S.err.coincide='Elige Sí o No';render();return}
-  if(S.coincide==='no')need(S.dom,['dcalle','dcp','dcolonia','dext']);if(!S.pisos)S.err.pisos='Elige cuántos pisos tiene';if(String(S.rfc).trim().length<12)S.err.rfc='Revisa tu RFC, debe tener 12 o 13 caracteres';
-  if(Object.keys(S.err).length){render();return}R.eleccion.pisos=S.pisos;R.eleccion.rfc_editado=S.rfc!==rfcGen();go('q2')},
+  if(S.coincide==='no')need(S.dom,['dcalle','dcp','dcolonia','dext']);if(!S.viv)S.err.viv='Elige el tipo de vivienda';else if(!S.pisos)S.err.pisos='Elige cuántos pisos tiene';if(String(S.rfc).trim().length<12)S.err.rfc='Revisa tu RFC, debe tener 12 o 13 caracteres';
+  if(Object.keys(S.err).length){render();return}R.eleccion.pisos=S.pisos;R.eleccion.vivienda=S.viv==='depto'?'Departamento':'Casa';R.eleccion.rfc_editado=S.rfc!==rfcGen();go(R.respuestas.t2?'pago':'q2')},
  pago(e){S.pago=e.dataset.v;ev('cambio_contado_msi');render()},
  pagar(){S.err={};if(!need(S.card,['num','venc','cvv','titular'])){render();return}
   const pi=payInfo();R.eleccion.periodicidad_final=S.per;R.eleccion.pago=S.per==='anual'?S.pago:'mensual';R.eleccion.cobrado_hoy=pi.hoy;R.eleccion.detalle=pi.txt;

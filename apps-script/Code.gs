@@ -37,6 +37,7 @@ const COLUMNAS = [
   ['detalle_pago', s => e(s).detalle || ''],
   ['identidad', s => e(s).identidad || ''],
   ['domicilio_coincide', s => e(s).coincide || ''],
+  ['vivienda', s => e(s).vivienda || ''],
   ['pisos', s => e(s).pisos || ''],
   ['rfc_editado', s => e(s).rfc_editado === undefined ? '' : (e(s).rfc_editado ? 'Sí' : 'No')],
   ['seg_tramo1', s => tramo(s, 'landing', 'q1')],
