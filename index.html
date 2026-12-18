@@ -347,6 +347,17 @@ button.dot:hover{filter:brightness(1.08)}
 .scan .frame{position:absolute;inset:16% 10%;border:3px dashed #9be05a;border-radius:12px}
 .scan .ln{position:absolute;left:10%;right:10%;height:3px;background:#9be05a;top:20%;animation:sc 1.4s ease-in-out infinite alternate}
 @keyframes sc{to{top:78%}}
+.addrq{background:#fff;border:2px solid #65A518;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 4px 14px rgba(0,103,42,.10)}
+.addrq.bad{border-color:#C62828}
+.aqh{display:flex;gap:10px;align-items:flex-start}
+.aqh h2{margin:0;font-size:17px;line-height:1.3;font-weight:800;color:var(--g)}
+.aqi{flex:none;width:40px;height:40px;border-radius:12px;background:#EEF6E4;display:flex;align-items:center;justify-content:center}
+.aqa{background:#F5F5F5;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:700;color:#1F1F1F;line-height:1.4}
+.aqa span{font-weight:500;color:#4A4A4A;font-size:14px}
+.aqn{margin:-4px 0 0;font-size:12px;color:#5F5F5F}
+.aqb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aqb .chip{height:48px;font-size:15px;border:1.5px solid #65A518}
+.aqb .chip:not(.on){color:var(--g);font-weight:600}
 .addr{background:#fff;border-radius:14px;padding:12px 14px;font-size:13px;color:#333}
 .addr b{display:block;color:var(--g);font-size:12px;margin-bottom:2px;font-weight:600}
 .sum{background:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:0}
@@ -743,8 +754,13 @@ V.datos=()=>{const ine=S.idm==='ine',d=S.id,cpOk=/^\d{5}$/.test(d.cp||'');
  <button class="cta" data-act="datosOk">Confirmar y continuar</button></div>`};
 V.poliza=()=>{const d=S.id,no=S.coincide==='no';return `${header()}<div class="main">${stepper(5)}
  <h1>¡Tu póliza está casi lista!</h1><p class="sub">Solo nos faltan unos datos de tu casa para emitir tu póliza.</p>
- <div class="addr"><b>Domicilio que nos diste</b>${esc(`${d.calle||''} ${d.ext||''}${d.int?' int. '+d.int:''}, ${d.colonia||''}, CP ${d.cp||''}`)}</div>
- <div><span class="lbl">¿Los datos anteriores corresponden a la casa que quieres asegurar?</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,140px))"><button class="chip ${S.coincide==='si'?'on':''}" data-act="coin" data-v="si">Sí</button><button class="chip ${no?'on':''}" data-act="coin" data-v="no">No</button></div>${S.err.coincide?`<div class="errm">${S.err.coincide}</div>`:''}</div>
+ <section class="addrq ${S.coincide?'ok':''} ${S.err.coincide?'bad':''}" aria-labelledby="aq">
+  <div class="aqh"><span class="aqi" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><h2 id="aq">¿Esta es la dirección de la casa que quieres asegurar?</h2></div>
+  <div class="aqa">${esc(`${d.calle||''} ${d.ext||''}${d.int?' int. '+d.int:''}`)}<br><span>${esc(`${d.colonia||''}, CP ${d.cp||''}`)}</span></div>
+  <p class="aqn">Tu seguro protege la casa que está en esta dirección.</p>
+  <div class="aqb"><button class="chip ${S.coincide==='si'?'on':''}" data-act="coin" data-v="si">Sí, es esta</button><button class="chip ${no?'on':''}" data-act="coin" data-v="no">No, es otra</button></div>
+  ${S.err.coincide?`<div class="errm">${S.err.coincide}</div>`:''}
+ </section>
  ${no?`${field('dcalle','Calle',S.dom.dcalle,'Ej. Av. Insurgentes',{ico:PIN})}<div class="row2">${field('dcp','Código postal',S.dom.dcp,'Ej. 03100',{mode:'numeric',max:5,ico:PIN})}${(()=>{const ok=/^\d{5}$/.test(S.dom.dcp||'');return `<div><label class="lbl" for="dcolonia">Colonia <i>*</i></label><div class="inp"><select id="dcolonia" data-f="dcolonia" ${ok?'':'disabled'} class="${S.err.dcolonia?'bad':''}"><option value="">${ok?'Selecciona tu colonia':'Escribe tu código postal'}</option>${ok?COLS(S.dom.dcp).map(c=>`<option ${S.dom.dcolonia===c?'selected':''}>${esc(c)}</option>`).join(''):''}</select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F5F5F" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>${S.err.dcolonia?`<div class="errm">${S.err.dcolonia}</div>`:''}</div>`})()}</div><div class="row2">${field('dext','Num. Ext',S.dom.dext,'125',{ico:PIN})}${field('dint','Num. Int',S.dom.dint,'A1',{ico:PIN,req:false})}</div>`:''}
  ${S.coincide?`<div><span class="lbl">¿Qué tipo de vivienda es?</span><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['casa','Casa'],['depto','Departamento']].map(([v,t])=>`<button class="chip ${S.viv===v?'on':''}" data-act="viv" data-v="${v}">${t}</button>`).join('')}</div>${S.err.viv?`<div class="errm">${S.err.viv}</div>`:''}</div>
  ${S.viv?`<div><span class="lbl">${S.viv==='depto'?'¿Cuántos pisos tiene el edificio?':'¿Cuántos pisos tiene la casa?'}</span><div class="seg c4">${(S.viv==='depto'?['1 a 3','4 a 10','11 a 20','21 o más']:['1','2','3','4 o más']).map(v=>`<button class="chip ${S.pisos===v?'on':''}" data-act="pisos" data-v="${v}">${v}</button>`).join('')}</div>${S.err.pisos?`<div class="errm">${S.err.pisos}</div>`:''}</div>`:''}
@@ -926,7 +942,7 @@ const A={
  coin(e){S.coincide=e.dataset.v;R.eleccion.coincide=S.coincide;render()},
  pisos(e){S.pisos=e.dataset.v;delete S.err.pisos;render()},
  viv(e){if(S.viv!==e.dataset.v)S.pisos=null;S.viv=e.dataset.v;delete S.err.viv;render()},
- polizaOk(){S.err={};if(!S.coincide){S.err.coincide='Elige Sí o No';render();return}
+ polizaOk(){S.err={};if(!S.coincide){S.err.coincide='Confirma si esta es la dirección de la casa que quieres asegurar';render();return}
   if(S.coincide==='no')need(S.dom,['dcalle','dcp','dcolonia','dext']);if(!S.viv)S.err.viv='Elige el tipo de vivienda';else if(!S.pisos)S.err.pisos='Elige cuántos pisos tiene';if(String(S.rfc).trim().length<12)S.err.rfc='Revisa tu RFC, debe tener 12 o 13 caracteres';
   if(Object.keys(S.err).length){render();return}R.eleccion.pisos=S.pisos;R.eleccion.vivienda=S.viv==='depto'?'Departamento':'Casa';R.eleccion.rfc_editado=S.rfc!==rfcGen();go(R.respuestas.t2?'pago':'q2')},
  pago(e){S.pago=e.dataset.v;ev('cambio_contado_msi');render()},
