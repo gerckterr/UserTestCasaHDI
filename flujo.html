@@ -58,8 +58,10 @@ h1{margin:0;font-size:38px;line-height:1.04;font-weight:800;color:var(--g);lette
 <style>
 .stp{display:flex;align-items:center;gap:0;margin-top:2px}
 .back{font-size:12px;color:#9a9a9a;background:none;border:0;padding:0 0 6px;cursor:pointer}
-.stpt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;min-height:32px}
-.back2{font:inherit;font-size:13px;font-weight:600;color:var(--g);background:none;border:0;padding:6px 8px 6px 0;cursor:pointer}
+.stpt{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 4px;min-height:44px}
+.back2{font:inherit;font-size:13px;font-weight:700;color:var(--g);background:none;border:0;padding:0 8px 0 0;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;margin-left:-2px}
+.bkc{flex:none;width:30px;height:30px;border-radius:50%;background:#EEF6E4;display:flex;align-items:center;justify-content:center}
+.back2:hover .bkc{background:#E1EFD0}
 .okv{display:flex;gap:8px;align-items:center;background:#EEF6E4;color:#00672A;font-weight:600;font-size:14px;border-radius:12px;padding:12px 14px}
 .stpn{font-size:12px;color:#9a9a9a}
 button.dot{border:0;cursor:pointer;font:inherit}
@@ -562,6 +564,8 @@ function go(scr){
   R.ultimo_paso=scr; R.pasos.push([scr,Math.round((Date.now()-t0)/1000)]);
   save(); render(); scrollTo(0,0);
 }
+history.replaceState({hdi:0},'');history.pushState({hdi:1},'');
+addEventListener('popstate',()=>{const t=backTarget();if(t&&!/^q|listo|fin/.test(S.scr)){A.back();history.pushState({hdi:1},'')}else if(!/^(landing|intro)$/.test(S.scr)){history.pushState({hdi:1},'')}});
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)};
 
 /* ---------- Piezas comunes ---------- */
@@ -575,6 +579,10 @@ const ICO={
 };
 const svg=(k,c='#fff',s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
 const STEPS=[['casa','Casa'],['contacto','Contacto'],['plan','Plan'],['identidad','Identidad'],['poliza','Póliza'],['pago','Pago']];
+const BACKMAP={casa:'landing',contacto:'casa',codigo:'contacto',paquetes:'contacto',identidad:'paquetes',ine:'identidad',datos:'identidad',poliza:'identidad',pago:'poliza'};
+const BLBL={casa:'datos de tu casa',contacto:'Contacto',paquetes:'Paquetes',identidad:'Identidad',poliza:'Póliza',landing:'inicio'};
+const backTarget=()=>S.scr==='paquetes'&&S.verified?'casa':BACKMAP[S.scr];
+const CHEVL='<span class="bkc" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00672A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>';
 function stepper(n){
   let h='';
   STEPS.forEach(([k,l],i)=>{
@@ -582,7 +590,7 @@ function stepper(n){
     if(i) h+=`<i class="bar ${i<n?'done':''}"></i>`;
     h+=st==='done'?`<button class="dot done" data-act="goStep" data-v="${i+1}" aria-label="Regresar a ${esc(l)}">${svg(k)}<em>${esc(l)}</em></button>`:`<span class="dot ${st}">${svg(k)}<em>${esc(l)}</em></span>`;
   });
-  return `<div><div class="stpt">${n>1?`<button class="back2" data-act="back">‹ Regresar</button>`:'<span></span>'}<span class="stpn">Paso ${n} de 6</span></div><div class="stp">${h}</div></div>`;
+  return `<div><div class="stpt">${n>1&&backTarget()?`<button class="back2" data-act="back">${CHEVL}Volver a ${BLBL[backTarget()]||'paso anterior'}</button>`:'<span></span>'}<span class="stpn">Paso ${n} de 6</span></div><div class="stp">${h}</div></div>`;
 }
 const testbar=()=>{if(DEMO)return '';const t=TRAMO[S.scr];return t?`<div class="tbar"><span>Prueba · Tramo ${t} de 3</span><button data-act="atore">Me atoré</button></div>`:''};
 const header=()=>`<div class="hdr"><img src="${IMG.logo}" alt="HDI Seguros"><button data-act="ayuda">¿Necesitas ayuda?</button></div><div class="promo"><div class="pin"><b>${MAXMSI}</b><div>meses sin intereses<small>contratando en línea</small></div></div><img class="ph" src="${IMG.house}" alt=""></div>`;
@@ -867,7 +875,7 @@ const A={
  verres(){S.scr='res';loadRes()},
  editPago(e){ev('editar_'+e.dataset.v+'_desde_pago');S.fromPago=true;go(e.dataset.v)},
  goStep(e){const t=['casa','contacto',S.verified?'paquetes':'contacto','identidad','poliza'][+e.dataset.v-1];ev('editar_'+t);go(t)},
- back(){ev('regresar');if(S.scr==='paquetes'&&S.verified){go('casa');return}const m={casa:'landing',contacto:'casa',codigo:'contacto',paquetes:'contacto',identidad:'paquetes',ine:'identidad',datos:'identidad',poliza:'identidad',pago:'poliza'};go(m[S.scr]||'landing')},
+ back(){const t=backTarget();if(!t)return;ev('regresar');go(t);if(t!=='landing')toast(`Regresaste a ${BLBL[t]==='datos de tu casa'?'los datos de tu casa':BLBL[t]}. Lo que ya llenaste se guardó.`)},
  ayuda(){ev('ayuda');sheet(`<h3>¿Necesitas ayuda?</h3><p class="sub" style="margin:8px 0 16px">En el sitio real, aquí podrías escribirnos por WhatsApp o pedir que te llamemos.</p><button class="cta" data-act="close">Entendido</button>`)},
  atore(){sheet(`<h3>¿Te atoraste?</h3><p class="sub" style="margin:6px 0 12px">Cuéntanos qué pasó o qué esperabas que pasara.</p><textarea id="mot"></textarea><div style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><button class="cta" data-act="atoreSeguir">Enviar y seguir intentando</button><button class="cta ghost" data-act="atoreSalir">Enviar y terminar aquí</button></div>`)},
  atoreSeguir(){R.atorado.push({paso:S.scr,motivo:$('#mot').value.slice(0,600),seg:Math.round((Date.now()-t0)/1000)});close();save();toast('Gracias, lo anotamos.')},
